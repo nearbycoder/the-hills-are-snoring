@@ -1,0 +1,33 @@
+# workshop: renders, logs, trial builds, solver results
+/.work/
+/build/
+
+# the key that signs the Android version. Never in here, and never lost
+/keys/
+*.keystore
+*.jks
+
+# Unity
+/game/[Ll]ibrary/
+/game/[Tt]emp/
+/game/[Ll]ogs/
+/game/[Uu]ser[Ss]ettings/
+/game/[Oo]bj/
+/game/[Bb]uilds/
+/game/*.csproj
+/game/*.sln
+/game/*.slnx
+/game/NuGet.config
+/game/global.json
+/game/**/*.gen.csproj
+/game/**/*.gen.csproj.meta
+/game/Assets/Resources/BillingMode.json*
+
+# tools
+bin/
+obj/
+node_modules/
+__pycache__/
+*.pyc
+*.blend1
+.DS_Store
