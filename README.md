@@ -80,7 +80,7 @@ tools/guide.sh --check               # can every course still be finished?
 tools/tour.sh                        # the robot plays the whole game
 ```
 
-The first build of a platform takes a while, because Unity reads everything in once for each. `tools/build.sh` works on copies, so the editor can stay open.
+The first build of a platform takes a while, because Unity reads everything in once for each. `tools/build.sh` works on copies, so the editor can stay open. Keep the project in a folder without `--` in its path: this beta of Unity cannot compile there.
 
 ## Thanks
 

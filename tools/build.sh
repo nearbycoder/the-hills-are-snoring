@@ -2,7 +2,7 @@
 # Players for every platform: tools/build.sh Web WebPhone Mac Windows Linux Android Phone Simulator (or "All").
 # Every one is built from a copy of the project under build/copies, so the editor can stay open and the next build only does what has changed. They end up in build/ (or $HILLS_OUT).
 set -u; R=${0:A:h:h}; [ -f $R/keys/android.env ] && source $R/keys/android.env; V=$(sed -n 's/^m_EditorVersion: //p' $R/game/ProjectSettings/ProjectVersion.txt); U=${UNITY:-/Applications/Unity/Hub/Editor/$V/Unity.app/Contents/MacOS/Unity}
-export HILLS_OUT=${HILLS_OUT:-$R/build}; C=${HILLS_COPIES:-$R/build/copies}; mkdir -p $HILLS_OUT $C; [ "${1:-}" = All ] && set -- Web WebPhone Mac Windows Linux Android Phone Simulator
+export HILLS_OUT=${HILLS_OUT:-$R/build}; C=${HILLS_COPIES:-$R/build/copies}; [[ $C == *--* ]] && { echo "this beta of Unity cannot compile in a folder with -- in its path: $C"; exit 2; }; mkdir -p $HILLS_OUT $C; [ "${1:-}" = All ] && set -- Web WebPhone Mac Windows Linux Android Phone Simulator
 typeset -A target=(Web WebGL WebPhone WebGL Mac StandaloneOSX Windows StandaloneWindows64 Linux StandaloneLinux64 Android Android Phone iOS Simulator iOS); bad=0
 for b in "$@"; do
   t=${target[$b]:-}; [ -z "$t" ] && { echo "no such platform: $b"; exit 2; }; p=$C/$b; t0=$SECONDS

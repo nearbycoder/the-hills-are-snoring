@@ -8,4 +8,4 @@ for n in $R/site/index.html $O/web/Build $O/web-phone/Build; do [ -e $n ] || { e
 rm -rf $P; mkdir -p $P; rsync -a --exclude .DS_Store --exclude __pycache__ --exclude '*.py' --exclude '*.md' $R/site/ $P/; $PY $R/tools/web/play.py --desktop $O/web --phone $O/web-phone --audio $O/audio --out $P/play; touch $P/.nojekyll
 [ "${1:-}" = --dry ] && { echo "ready in $P"; exit; }
 url=$(git -C $R remote get-url origin); version=$(sed -n 's/.*Version = "\(.*\)";/\1/p' $R/game/Assets/Editor/Setup.cs)
-cd $P; git init -q -b gh-pages; git config user.name "$(git -C $R config user.name)"; git config user.email "$(git -C $R config user.email)"; git add -A; git commit -qm "Website and browser version $version, from $(git -C $R rev-parse --short HEAD)" ${HILLS_NOTE:+-m "$HILLS_NOTE"}; git push -f $url gh-pages
+cd $P; git init -q -b gh-pages; git config user.name "$(git -C $R config user.name)"; git config user.email "$(git -C $R config user.email)"; git add -A; note=(); [ -n "${HILLS_NOTE:-}" ] && note=(-m "$HILLS_NOTE"); git commit -qm "Website and browser version $version, from $(git -C $R rev-parse --short HEAD)" $note; git push -f $url gh-pages
