@@ -1,0 +1,3873 @@
+@font-face {
+  font-family: 'Baloo 2';
+  src: url(fonts/Baloo2-ExtraBold.woff2) format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url(fonts/Nunito-Black.woff2) format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------------------------- the measure of all things
+   --t is one tile of the world, as in the game. Everything that stands in the landscape is measured in it, here and in
+   main.js, which reads the numbers below.
+
+   The page has two forms. Still: no script, or somebody who asked for less motion; the land is made of strips, one
+   below the other. Live (html.live): main.js draws the land behind the page, and the first half is one long run.
+   Everything that is not marked is true for both. html.world: the first picture has been drawn. */
+:root {
+  --cream: #fff2d8;
+  --ink: #17132e;
+  --gold: #ffc94a;
+  --deep: #1b1c46;
+  /* where the ground is: in the first view, and later on */
+  --vh: 1vh;
+  --t: clamp(40px, 7.2vh, 120px);
+  --g0: 83.5vh;
+  --g1: 66vh;
+  --giant-w: 23.4;
+  --giant-x: -10.6;
+  --giant-y: 0.9;
+  --far-w: 30;
+  --far-x: 4;
+  --far-y: -2.4;
+  --mid-w: 34;
+  --mid-x: 9;
+  --mid-y: -4.9;
+  --near-w: 40;
+  --near-x: 12;
+  --near-y: -7.4;
+  --moon-x: 7.4;
+  --moon-y: 10.15;
+  --moon-r: 0.8;
+  --head: 800 1em/1 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  --side: calc(var(--t) * 1.2);
+  /* under the pieces of a label, so that nothing shines through where they meet */
+  --woven: linear-gradient(#f1dcc7, #f1dcc7) 0.08em 0.3em / calc(100% - 0.16em) calc(100% - 0.6em) no-repeat;
+  /* and the same for the large ones */
+  --linen: linear-gradient(#f2e5cf, #f2e5cf) var(--t) calc(var(--t) * 0.4) / calc(100% - var(--t) * 2.5)
+    calc(100% - var(--t) * 0.9) no-repeat;
+  --dusk:
+    #26305f 0, #3f3662 10%, #65426a 20%, #865073 30%, #a15c7d 40%, #b66685 50%, #c87389 60%, #db8987 70%, #ec9d81 80%,
+    #faac7c 90%, #ffb27a;
+  --night:
+    #10153b 0, #151941 10%, #1e204d 20%, #27285c 30%, #2f2f68 40%, #353573 50%, #433c7b 60%, #5e4784 70%, #76518b 80%,
+    #865991 90%, #8c5c93;
+  --dawn: #5e7fc4 0, #8c8cb8 22%, #c99aa3 44%, #f2a98e 62%, #f9c493 80%, #ffdf9e;
+  --day: #6fa8e6 0, #a9c0dd 24%, #e9cbb8 48%, #ffd9b8 66%, #fff0c8;
+  --dream: #afcff4 0, #dcd6ea 30%, #fbdde2 58%, #fff3d6;
+}
+@supports (height: 1svh) {
+  :root {
+    --vh: 1svh;
+    --t: clamp(40px, 7.2svh, 120px);
+    --g0: 83.5svh;
+    --g1: 66svh;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --t: min(9.4vw, 6.4vh);
+    --g0: 80vh;
+    --g1: 70vh;
+    --side: 4vw;
+    --giant-w: 22;
+    --giant-x: -14.6;
+    --giant-y: 2.5;
+    --far-w: 24;
+    --far-x: 4;
+    --far-y: 0.3;
+    --mid-w: 28;
+    --mid-x: 9;
+    --mid-y: -2.2;
+    --near-w: 34;
+    --near-x: 12;
+    --near-y: -5.7;
+    --moon-x: 3.1;
+    --moon-y: 12.1;
+    --moon-r: 0.8;
+  }
+  @supports (height: 1svh) {
+    :root {
+      --t: min(9.4vw, 6.4svh);
+      --g0: 80svh;
+      --g1: 70svh;
+    }
+  }
+}
+/* a phone with its bars showing: beside the name there is no room for the moon, above the house on the belly there is */
+@media (min-aspect-ratio: 10/21) and (max-aspect-ratio: 10/17) {
+  :root {
+    --moon-x: -2.9;
+    --moon-y: 10.1;
+    --moon-r: 0.6;
+  }
+}
+@media (min-aspect-ratio: 100/185) and (max-aspect-ratio: 10/17) {
+  :root {
+    --moon-y: 9.15;
+    --moon-r: 0.54;
+  }
+}
+/* upright, but not tall: there is less sky between the name and the nose */
+@media (min-aspect-ratio: 10/17) and (max-aspect-ratio: 1/1) {
+  :root {
+    --giant-w: 17.5;
+    --giant-x: -11.05;
+    --giant-y: 1.9;
+    --moon-x: 4.25;
+    --moon-y: 7.6;
+    --moon-r: 0.68;
+  }
+}
+/* hardly wider than tall: all of the sleeper, and the house on the belly clear of the ribbon */
+@media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 7/5) {
+  :root {
+    --giant-w: 18.4;
+    --giant-x: -8.6;
+    --moon-x: 6;
+  }
+}
+/* a phone lying on its side */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --t: clamp(30px, 8.2vh, 42px);
+    --g0: 78vh;
+    --g1: 62vh;
+    --moon-x: 9.9;
+    --moon-y: 8.35;
+  }
+  @supports (height: 1svh) {
+    :root {
+      --t: clamp(30px, 8.2svh, 42px);
+      --g0: 78svh;
+      --g1: 62svh;
+    }
+  }
+}
+@media (max-height: 350px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --moon-x: 9.6;
+    --moon-y: 7.72;
+    --moon-r: 0.44;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: #1d1a44;
+  color: var(--cream);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font:
+    900 1.125rem/1.35 'Nunito',
+    ui-rounded,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: max(3px, 0.2em) dashed var(--gold);
+  outline-offset: 0.25em;
+  border-radius: 0.3em;
+}
+.morning :focus-visible {
+  outline-color: #4a2a9c;
+}
+.line:focus-visible {
+  outline-offset: -0.5em;
+}
+
+/* the zip that leads to the game, see main.js */
+.zip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 99;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.zip.on {
+  visibility: visible;
+}
+[tabindex='-1']:focus {
+  outline: 0;
+}
+
+#world {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  opacity: 0;
+}
+.world #world {
+  opacity: 1;
+}
+.track,
+.stage,
+.strip,
+.room,
+.floor {
+  position: relative;
+}
+.stage {
+  display: flow-root;
+}
+
+/* -------------------------------------------------------------------------------------------------- the first view */
+.still {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--vh) * 100);
+  background: linear-gradient(var(--dusk)) 0 0 / 100% calc(var(--g0) - var(--vh) * 16) no-repeat #ffb27a;
+  overflow: hidden;
+}
+.still i {
+  position: absolute;
+  background-repeat: repeat-x;
+}
+.s-moon {
+  left: calc(50% + (var(--moon-x) - var(--moon-r) * 1.32) * var(--t));
+  top: calc(var(--g0) - (var(--moon-y) + var(--moon-r) * 1.32) * var(--t));
+  width: calc(var(--moon-r) * 2.64 * var(--t));
+  aspect-ratio: 1;
+  background: url(img/moon.webp) 0 0 / 100% no-repeat;
+}
+.s-giant {
+  left: calc(50% + var(--giant-x) * var(--t));
+  top: calc(var(--g0) - (var(--giant-y) + var(--giant-w) * 0.3125) * var(--t));
+  width: calc(var(--giant-w) * var(--t));
+  aspect-ratio: 3.2;
+  background: url(img/giant_n.webp) 0 0 / 100% no-repeat;
+}
+.s-far,
+.s-mid,
+.s-near {
+  left: 0;
+  right: 0;
+  top: calc(var(--g0) - (var(--y) + var(--w) * 0.25) * var(--t));
+  height: calc(var(--w) * 0.25 * var(--t));
+  background-size: calc(var(--w) * var(--t)) 100%;
+  background-position: calc(50vw - var(--x) * var(--t)) 0;
+}
+.s-far {
+  --w: var(--far-w);
+  --x: var(--far-x);
+  --y: var(--far-y);
+  background-image: url(img/far_n.webp);
+}
+.s-mid {
+  --w: var(--mid-w);
+  --x: var(--mid-x);
+  --y: var(--mid-y);
+  background-image: url(img/mid_n.webp);
+}
+.s-near {
+  --w: var(--near-w);
+  --x: var(--near-x);
+  --y: var(--near-y);
+  background-image: url(img/near_n.webp);
+}
+.s-ground {
+  left: 0;
+  right: 0;
+  top: var(--g0);
+  bottom: 0;
+  background:
+    linear-gradient(transparent 14%, rgb(27 28 70 / 0.42)),
+    url(img/top_n.webp) 0 0 / calc(var(--t) * 2) calc(var(--t) * 2.5) repeat-x,
+    url(img/cloth_n.webp) 0 0 / calc(var(--t) * 32) auto;
+}
+@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+  .s-giant {
+    background-image: url(img/s/giant_n.webp);
+  }
+  .s-far {
+    background-image: url(img/s/far_n.webp);
+  }
+  .s-mid {
+    background-image: url(img/s/mid_n.webp);
+  }
+  .s-near {
+    background-image: url(img/s/near_n.webp);
+  }
+  .s-ground {
+    background-image:
+      linear-gradient(transparent 14%, rgb(27 28 70 / 0.42)), url(img/top_n.webp), url(img/s/cloth_n.webp);
+  }
+}
+.world .still {
+  display: none;
+}
+
+.title {
+  --w: calc(var(--t) * 10.4);
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--t) * 0.95);
+  top: calc(var(--vh) * 6.4);
+  width: var(--w);
+}
+.title img {
+  width: 100%;
+}
+/* the last letter has got up: this is where Oi belongs. Its foot stands on the line of the letters */
+.home {
+  position: absolute;
+  left: calc(100% - var(--t) * 0.02);
+  top: calc(var(--w) * 0.3 - var(--t) * 1.475);
+  width: calc(var(--t) * 0.9935);
+  aspect-ratio: 242 / 385;
+  background: url(img/home.webp) 0 0 / 100% 100%;
+}
+.home::before {
+  content: '';
+  position: absolute;
+  left: 10.7%;
+  right: 10.7%;
+  top: 6.75%;
+  bottom: 6.75%;
+  background: rgb(26 18 61 / 0.46);
+  -webkit-mask: url(img/oi.webp) 0 0 / 100% 100%;
+  mask: url(img/oi.webp) 0 0 / 100% 100%;
+  transition: opacity 0.25s;
+}
+.home.full::before {
+  opacity: 0;
+}
+.ribbon {
+  position: relative;
+  left: 50%;
+  width: max-content;
+  max-width: 96vw;
+  margin-top: calc(var(--t) * 0.12);
+  padding: 0.34em clamp(0.8em, 3.8vw, 1.5em) 0.22em;
+  transform: translateX(-50%);
+  font: var(--head);
+  font-size: max(1.0625rem, var(--t) * 0.37);
+  background: url(img/ribbon.webp) 0 0 / 100% 100%;
+  color: var(--cream);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (max-width: 18.5em) {
+  .ribbon {
+    padding-block: 0.6em 0.5em;
+  }
+}
+
+/* a stool is three pictures, one below the other: nobody on it, somebody on it, somebody has just landed on it */
+.seat {
+  position: absolute;
+  bottom: calc(var(--t) * -0.09);
+  background: 0 0 / 100% 300% no-repeat;
+  text-decoration: none;
+  font: var(--head);
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.seat span {
+  position: absolute;
+  inset: -15% 0 15%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  line-height: 1;
+  pointer-events: none;
+}
+.seat.slack {
+  background-position: 0 50%;
+}
+.seat.flat {
+  background-position: 0 100%;
+}
+.seat.slack span {
+  translate: 0 4%;
+}
+.seat.flat span {
+  translate: 0 10%;
+}
+.play {
+  left: calc(var(--t) * 1.1);
+  width: calc(var(--t) * 6);
+  aspect-ratio: 900 / 336;
+  background-image: url(img/play.webp);
+  color: var(--ink);
+  font-size: calc(var(--t) * 1);
+}
+.down {
+  left: calc(var(--t) * 7.5);
+  width: calc(var(--t) * 3.9);
+  aspect-ratio: 760 / 281;
+  background-image: url(img/down.webp);
+  color: var(--cream);
+  font-size: calc(var(--t) * 0.53);
+}
+/* (a plain cushion of their colour, for as long as their pictures are on the way) */
+.doors .seat:not(.slack, .flat)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 14% 6% 5%;
+  border-radius: 0.25em;
+  background: #ecc9a9;
+}
+.doors .down:not(.slack, .flat)::before {
+  background: #3c3174;
+}
+/* what it costs hangs on a string from the upper rope */
+.tag {
+  position: absolute;
+  left: 84%;
+  top: 14%;
+  width: calc(var(--t) * 1.5);
+  aspect-ratio: 300 / 223;
+  display: grid;
+  place-items: center;
+  margin-left: calc(var(--t) * -0.75);
+  padding-top: calc(var(--t) * 0.34);
+  background: url(img/price.webp) 0 0 / 100% 100%;
+  color: var(--ink);
+  font: var(--head);
+  font-size: calc(var(--t) * 0.56);
+  transform-origin: 50% 2%;
+}
+.slack > .tag {
+  translate: 0 32%;
+}
+.flat > .tag {
+  translate: 0 64%;
+}
+
+/* a woven label, sewn on at both ends: what one reads stands on these */
+.tell {
+  width: fit-content;
+  max-width: min(100%, calc(var(--t) * 11.6));
+  color: var(--ink);
+  font-size: max(1.0625rem, var(--t) * 0.335);
+  line-height: 1.32;
+  padding: 0.62em 1.25em 0.6em;
+  background: var(--woven);
+  border: 0 solid transparent;
+  border-image: url(img/label.webp) 22 30 23 30 fill / 0.62em 0.84em 0.62em 0.84em / 0 stretch round;
+  text-wrap: balance;
+}
+.floor .tell {
+  max-width: min(100%, max(calc(var(--t) * 11.6), 33em));
+}
+.free {
+  position: absolute;
+  left: calc(var(--t) * 1.1);
+  top: calc(var(--t) * 0.72);
+  width: max-content;
+  max-width: 92vw;
+}
+.tell a {
+  color: #4a2a9c;
+}
+/* with keys one can run. It drops in, and it is off with the first step */
+.hint {
+  position: absolute;
+  left: 100vw;
+  top: calc(var(--t) * 0.72);
+  width: max-content;
+  max-width: none;
+  translate: calc(-100% - var(--t) * 1.1);
+  transform: translateY(-115vh) rotate(-14deg);
+}
+.hint.in {
+  transform: rotate(-1.2deg);
+  transition: transform 0.62s cubic-bezier(0.35, 1.35, 0.6, 1);
+}
+.hint.gone {
+  transform: translateY(45vh) rotate(9deg);
+  transition: transform 0.5s cubic-bezier(0.6, -0.3, 0.9, 0.6);
+}
+.hint kbd {
+  margin: -0.5em -0.04em;
+}
+
+.oi {
+  position: absolute;
+  left: calc(var(--t) * 4.1);
+  bottom: calc(var(--t) * 1.95);
+  width: calc(var(--t) * 0.78);
+  aspect-ratio: 190 / 333;
+  margin-left: calc(var(--t) * -0.39);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.oi i,
+.oi b {
+  position: absolute;
+  inset: 0;
+  background: url(img/oi.webp) center / 100% 100% no-repeat;
+}
+.oi b {
+  background-image: url(img/oi_eyes.webp);
+}
+
+.strip {
+  z-index: 0;
+  margin-top: var(--g0);
+}
+.strip img {
+  max-width: none;
+}
+.doors,
+.yard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+}
+.more {
+  --size: max(3.5rem, calc(var(--t) * 0.8));
+  position: absolute;
+  z-index: 2;
+  left: calc(50vw - var(--size) / 2);
+  top: calc(var(--vh) * 100 - var(--g0) - var(--size) - 0.6rem);
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.more i {
+  display: block;
+  height: 100%;
+  background: url(img/more.webp) 0 0 / 100% 100%;
+}
+.more::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--t) * -0.3);
+}
+.more:hover i {
+  transform: translateY(10%);
+}
+.live .more i {
+  animation: nudge 3.2s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%,
+  66%,
+  100% {
+    transform: none;
+  }
+  74% {
+    transform: translateY(20%);
+  }
+  82% {
+    transform: translateY(-4%);
+  }
+  90% {
+    transform: translateY(12%);
+  }
+}
+.yard .sheep {
+  position: absolute;
+  left: calc(100vw - var(--t) * 9.6);
+  bottom: calc(var(--t) * -0.1);
+  width: calc(var(--t) * 3);
+}
+/* (the pole stands behind the piping) */
+.sign {
+  --s: calc(var(--t) * 0.72);
+  position: absolute;
+  left: calc(100vw - var(--t) * 4.1);
+  bottom: calc(var(--s) * -0.35);
+  width: calc(var(--s) * 3.5);
+  aspect-ratio: 420 / 440;
+  padding: calc(var(--s) * 0.55) calc(var(--s) * 0.62) 0 0;
+  background: url(img/sign.webp) 0 0 / 100% 100% no-repeat;
+  font: var(--head);
+  font-size: calc(var(--s) * 0.52);
+  line-height: 1.02;
+  text-align: center;
+  color: var(--cream);
+  clip-path: inset(0 0 calc(var(--s) * 0.335) 0);
+}
+@media (max-width: 719px) {
+  .play {
+    background-image: url(img/s/play.webp);
+  }
+  .down {
+    background-image: url(img/s/down.webp);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .title {
+    --w: min(79vw, calc(var(--t) * 8.6));
+    left: calc(50vw - var(--w) / 2 - var(--t) * 0.46);
+    top: calc(var(--vh) * 5.2);
+  }
+  .ribbon {
+    left: calc(50% + var(--t) * 0.46);
+  }
+  .play {
+    left: calc(50vw - var(--t) * 5.08);
+  }
+  .down {
+    left: calc(50vw + var(--t) * 1.16);
+  }
+  .more {
+    --size: max(3rem, calc(var(--t) * 0.78));
+  }
+  .free {
+    left: 50vw;
+    transform: translateX(-50%);
+    top: clamp(calc(var(--t) * 0.5), calc(var(--vh) * 20 - 7.2rem), calc(var(--t) * 0.9));
+    max-width: 97vw;
+    padding-inline: 0.9em;
+  }
+  .oi {
+    left: calc(50vw - var(--t) * 2.08);
+  }
+  .hint {
+    display: none;
+  }
+  .yard {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .title {
+    --w: calc(var(--t) * 8.8);
+    top: calc(var(--vh) * 4);
+  }
+  .ribbon {
+    margin-top: calc(var(--t) * 0.3);
+  }
+  .free {
+    top: calc(var(--t) * 0.5);
+  }
+}
+
+/* --------------------------------------------------------------------------------------------------------- the run */
+.word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  margin-bottom: calc(var(--k) * -0.175);
+}
+.word img {
+  height: calc(var(--k) * 1.423);
+  width: auto;
+  max-width: none;
+}
+.word > * + * {
+  margin-top: calc(var(--k) * -0.08);
+}
+.word .first,
+.word .last {
+  display: flex;
+  align-items: flex-end;
+}
+.word .oi {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  flex: none;
+  margin: calc(var(--t) * -1) 0 calc(var(--k) * 0.195) calc(var(--t) * 0.12);
+}
+/* --c: how tall the letters are, in tiles; --wide: how wide the longest line is then; --rest: what has to stay free
+   beside it. --k is what comes of it: never wider than the window */
+[data-stop],
+.word {
+  --k: min(calc(var(--c) * var(--t)), calc((100vw - var(--rest) * var(--t)) / var(--wide)));
+}
+@media (min-aspect-ratio: 1/1) {
+  /* (what stands beside these three wants to be seen together with them) */
+  [data-stop='run'],
+  [data-stop='run'] .word {
+    --k: clamp(calc(var(--t) * 0.7), calc((100vw - var(--t) * 4.1 - var(--sheet)) / 3.9), calc(var(--t) * 1.5));
+  }
+  [data-stop='line'],
+  [data-stop='line'] .word {
+    --k: clamp(calc(var(--t) * 0.8), calc((100vw - var(--t) * 3.9 - var(--ring)) / 10.38), calc(var(--t) * 1.3));
+  }
+  [data-stop='back'],
+  [data-stop='back'] .word {
+    --k: clamp(calc(var(--t) * 0.8), calc((100vw - var(--t) * 7.4 - var(--ring)) / 9), calc(var(--t) * 1.3));
+  }
+}
+[data-stop] {
+  --c: 1.3;
+  --rest: 3.6;
+  --wide: 9.74;
+}
+[data-stop='run'] {
+  --c: 1.3;
+  --wide: 3.9;
+}
+[data-stop='again'] {
+  --c: 1.6;
+  --wide: 5.78;
+}
+[data-stop='line'] {
+  --wide: 10.38;
+}
+[data-stop='lean'] {
+  --c: 1.5;
+  --wide: 5.82;
+}
+[data-stop='bold'] {
+  --c: 1.7;
+  --wide: 4.94;
+}
+[data-stop='back'] {
+  --wide: 9;
+}
+[data-stop='wake'] {
+  --c: 1.45;
+  --wide: 6.47;
+}
+.cord {
+  display: block;
+  height: calc(var(--t) * 0.46);
+  border-image: url(img/cord.webp) 51 67 0 56 / calc(var(--t) * 0.46) calc(var(--t) * 0.604) 0 calc(var(--t) * 0.505) /
+    0 round;
+}
+
+/* a bedsheet, a film on it, and an audience that has seen it before */
+.film {
+  aspect-ratio: 1280 / 933;
+  background: 0 0 / 100% 100% no-repeat;
+}
+html:not([class]) .film,
+.film.seen {
+  background-image: url(img/cotton.webp);
+}
+.print {
+  position: absolute;
+  left: 6.2%;
+  top: 7.4%;
+  width: 89.3%;
+  aspect-ratio: 16 / 9;
+  mix-blend-mode: multiply;
+}
+.print > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* (the ink of a print does not end in a straight line) */
+.film .print::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html:not([class]) .film .print::after,
+.film.seen .print::after {
+  background-image: url(img/ink.webp);
+}
+/* where nothing moves by itself, a hand starts the film: the round button of the game */
+.go {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.film .go {
+  left: 6.2%;
+  top: 7.4%;
+  width: 89.3%;
+  aspect-ratio: 16 / 9;
+}
+.go::before {
+  content: '';
+  width: clamp(3.5rem, 18%, 6rem);
+  aspect-ratio: 1;
+  background: url(img/go.webp) 0 0 / 100% 100%;
+}
+.go:hover::before {
+  transform: scale(1.08);
+}
+.go.on::before {
+  opacity: 0;
+}
+figcaption {
+  color: var(--ink);
+  text-align: center;
+  font: var(--head);
+}
+.film figcaption,
+.sheet figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9.4%;
+  font-size: max(1.0625rem, calc(var(--t) * 0.46));
+}
+[data-stop='run'] {
+  --sheet: min(62.4vw, calc((var(--vh) * 100 - var(--t) * 1.3 - 4.3rem) * 1.546));
+  --legs: calc(var(--t) * 0.22);
+}
+.cinema {
+  position: absolute;
+  width: var(--sheet);
+}
+.cinema figcaption {
+  top: 73%;
+  bottom: 0;
+  font-size: max(1.0625rem, calc(var(--t) * 0.42));
+}
+@media (min-aspect-ratio: 1001/1000) {
+  .cinema {
+    aspect-ratio: 1280 / 828;
+  }
+  html:not([class]) .cinema,
+  .cinema.seen {
+    background-image: url(img/screen.webp) !important;
+  }
+  .cinema .print {
+    top: 8.32%;
+  }
+  .cinema figcaption {
+    top: 86.2%;
+    bottom: 3.4%;
+  }
+  .cinema .reel img {
+    width: auto;
+    height: 100%;
+  }
+}
+.reel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  height: 100%;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.reel img {
+  width: calc(var(--sheet) * 0.165);
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.reel:hover img,
+.reel:focus-visible img {
+  transform: rotate(-6deg) scale(1.1);
+}
+.reel:active img {
+  transform: scale(0.92);
+}
+.reel:focus-visible {
+  outline: 0;
+}
+.reel:focus-visible span {
+  outline: max(3px, 0.14em) dashed #4a2a9c;
+  outline-offset: 0.22em;
+  border-radius: 0.3em;
+}
+.peg {
+  position: absolute;
+  z-index: 1;
+}
+.peg {
+  top: calc(var(--t) * -0.46);
+  left: 8%;
+  width: calc(var(--t) * 0.36);
+}
+.peg + .peg {
+  left: auto;
+  right: 8%;
+}
+.cinema::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--t) * -0.55);
+  right: calc(var(--t) * -0.55);
+  top: calc(var(--t) * -0.08);
+  height: calc(var(--t) * 0.13);
+  background: url(img/line.webp) 0 0 / auto 100% repeat-x;
+}
+.cinema::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--t) * -0.75);
+  right: calc(var(--t) * -0.75);
+  top: calc(var(--t) * -0.5);
+  bottom: calc(var(--legs) * -1 - var(--t) * 0.03);
+  background:
+    url(img/pole.webp) 0 0 / calc(var(--t) * 0.42) 100% no-repeat,
+    url(img/pole.webp) 100% 0 / calc(var(--t) * 0.42) 100% no-repeat;
+}
+.prop {
+  display: none;
+}
+/* the game, in an embroidery hoop */
+.stop {
+  --ring: min(calc(var(--t) * 7), 32vw);
+}
+.hoop {
+  position: absolute;
+  width: var(--ring);
+}
+.hoop .ring {
+  position: relative;
+  width: 100%;
+}
+.hoop :is(video, .poster, .go) {
+  position: absolute;
+  left: 10.2%;
+  top: 17.6%;
+  width: 80%;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.hoop .badge {
+  position: absolute;
+  right: -3%;
+  bottom: 16%;
+  width: 33%;
+}
+.hoop .go {
+  place-items: end start;
+}
+.hoop .go::before {
+  width: max(3.2rem, 32%);
+  margin: 0 0 1% -9%;
+}
+.hoop::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 5%;
+  top: 14%;
+  width: 91%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: calc(var(--t) * 0.05) calc(var(--t) * 0.16) calc(var(--t) * 0.4) rgb(20 14 50 / 0.55);
+}
+/* what a move costs hangs from the rim: cream at first, golden for whoever can pay */
+.cost {
+  --w: max(5.8rem, calc(var(--t) * 2.3));
+  position: absolute;
+  left: -7%;
+  top: 43%;
+  width: var(--w);
+  aspect-ratio: 330 / 192;
+  display: grid;
+  place-items: center;
+  padding-top: calc(var(--w) * 0.2);
+  color: var(--ink);
+  font: var(--head);
+  font-size: max(1.2rem, calc(var(--t) * 0.48));
+  transform-origin: 50% 4%;
+  background: url(img/cost.webp) 0 0 / 100% 100% no-repeat;
+}
+.cost.can {
+  background-image: url(img/cost_gold.webp);
+}
+.keys {
+  white-space: nowrap;
+  margin-left: 0.15em;
+}
+.keys kbd {
+  margin: -0.5em 0;
+  font-size: 0.82em;
+  vertical-align: 0.06em;
+}
+@media (hover: none), (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}
+/* whose course it is */
+.pennant {
+  position: absolute;
+  width: calc(var(--t) * 4.2);
+  aspect-ratio: 560 / 390;
+  padding: calc(var(--t) * 0.42) calc(var(--t) * 0.42) 0;
+  text-align: center;
+  color: var(--cream);
+  background: url(img/pennant.webp) 0 0 / 100% 100%;
+  font-size: calc(var(--t) * 0.37);
+  line-height: 1.2;
+}
+.pennant > * {
+  display: block;
+  font-style: normal;
+}
+.pennant b {
+  font: var(--head);
+  font-size: 1.24em;
+}
+.pennant em {
+  color: var(--gold);
+}
+/* the number, measured; and the names of the places, which are sewn on labels */
+.inches {
+  --inch: clamp(42px, calc(var(--vh) * 7.5), 72px);
+  --dec: 3.8095;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--inch);
+  pointer-events: none;
+  color: #2a2468;
+  font: var(--head);
+  font-size: calc(var(--inch) * 0.36);
+}
+.inches i {
+  position: absolute;
+  left: calc(var(--inch) * -22.86);
+  top: 0;
+  width: calc(var(--inch) * 126);
+  height: 100%;
+  background: url(img/tape.webp) 0 0 / calc(var(--inch) * 7.619) 100%;
+}
+.inches b {
+  position: absolute;
+  left: calc(var(--inch) * (var(--dec) * var(--at) + 22.86));
+  bottom: 21%;
+  translate: -50% 0;
+  font-weight: inherit;
+  white-space: nowrap;
+  line-height: 1;
+}
+.inches u {
+  text-decoration: none;
+  margin-left: 0.18em;
+}
+.inches .past {
+  color: #b4341f;
+}
+.inches::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--inch) * 0.42);
+  top: calc(var(--inch) * -0.4);
+  width: calc(var(--inch) * 0.84);
+  height: calc(var(--inch) * 0.82);
+  background: url(img/tingle.webp) 0 0 / 100% 100%;
+}
+.names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--head);
+  font-size: max(1.0625rem, calc(var(--t) * 0.36));
+}
+.names span {
+  display: block;
+  padding: 0.42em 0.95em 0.34em;
+  color: var(--ink);
+  background: var(--woven);
+  border: 0 solid transparent;
+  border-image: url(img/label.webp) 22 30 23 30 fill / 0.5em 0.68em 0.5em 0.68em / 0 stretch round;
+  white-space: nowrap;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.mumble {
+  position: absolute;
+  width: calc(var(--t) * 5.6);
+  aspect-ratio: 640 / 207;
+  display: grid;
+  place-items: center;
+  background: url(img/pillow.webp) 0 0 / 100% 100%;
+  color: var(--ink);
+  font: var(--head);
+  font-size: min(max(1.05rem, calc(var(--t) * 0.46)), calc(var(--t) * 0.62));
+  white-space: nowrap;
+}
+
+.live .track {
+  height: calc(var(--len, 12000) * 1px + var(--vh) * 100);
+}
+.live .stage {
+  position: sticky;
+  top: 0;
+  height: calc(var(--vh) * 100);
+  overflow-x: clip;
+}
+.live .strip {
+  position: absolute;
+  left: 0;
+  top: var(--g0);
+  width: 100%;
+  height: 0;
+  margin: 0;
+}
+.live .stop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateX(9999px);
+}
+.live .strip > .oi {
+  left: 0;
+  bottom: 0;
+}
+.live:not(.world) .strip > .oi:not([style]) {
+  visibility: hidden;
+}
+.live .stop .word {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: 50% calc(100% - var(--k) * 0.2);
+}
+.live .stop .tell {
+  position: absolute;
+  left: calc(var(--t) * 0.1);
+  top: calc(var(--t) * 0.78);
+  width: max-content;
+  max-width: min(92vw, calc(var(--t) * 11.6));
+}
+.live [data-stop='line'] .tell {
+  top: calc(var(--t) * 2.1);
+}
+@media (min-aspect-ratio: 1/1) {
+  .live [data-stop='back'] .tell {
+    max-width: calc((var(--w, 9) + 1.1) * var(--t));
+  }
+}
+.live .cord {
+  position: absolute;
+  left: calc(var(--t) * -0.35);
+  bottom: calc(var(--t) * -0.26);
+  width: calc((var(--w) + 1.3) * var(--t));
+  transform-origin: 0 50%;
+}
+.live [data-stop='run'] .tell {
+  top: calc(var(--t) * 0.6);
+  max-width: 94vw;
+}
+.live .pennant {
+  left: calc(var(--t) * -4.7);
+  bottom: calc(var(--t) * -0.04);
+}
+.live .sum {
+  display: none;
+}
+.live .names li {
+  --thread: 24px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding-bottom: var(--thread);
+  transform-origin: 50% 100%;
+  transform: translateX(9999px);
+}
+.live .names li::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 1.5px);
+  bottom: -5px;
+  width: 3px;
+  height: calc(var(--thread) + 8px);
+  border-radius: 2px;
+  background: repeating-linear-gradient(#fff6e4 0 8px, transparent 8px 11px);
+  filter: drop-shadow(0 1px 1px rgb(30 20 60 / 0.6));
+}
+.live .inches {
+  transform: translateY(150%);
+}
+/* how far from Oi the picture stands */
+[data-stop] {
+  --at: 0.9;
+}
+[data-stop='run'] {
+  --at: 1.4;
+}
+[data-stop='line'] {
+  --at: 1.25;
+}
+[data-stop='bold'] {
+  --at: 1.3;
+}
+[data-stop='back'] {
+  --at: 4.8;
+}
+.live .stop > figure {
+  position: absolute;
+  left: calc(var(--w) * var(--t));
+  margin-left: calc(var(--at) * var(--t));
+}
+.live .cinema {
+  bottom: var(--legs);
+}
+/* a hoop is clamped on the edge of the quilt, beside the word that does the same */
+.live .hoop {
+  top: min(
+    calc(var(--t) * -4.15),
+    calc(var(--vh) * 100 - var(--g1) - var(--ring) * 1.093 - clamp(42px, calc(var(--vh) * 7.5), 72px) - var(--t) * 0.2)
+  );
+}
+@media (min-aspect-ratio: 1/1) {
+  .live :is([data-stop='lean'], [data-stop='bold']) .tell {
+    max-width: calc(var(--k) * var(--wide) + (var(--at) + 0.3) * var(--t));
+  }
+}
+.live .prop {
+  display: block;
+  position: absolute;
+  left: calc((var(--w) + 1.4 + var(--at)) * var(--t));
+  bottom: calc(var(--t) * -0.1);
+  width: calc(var(--wide) * var(--t));
+}
+.live .prop + .prop {
+  left: calc((var(--w) - 1.27) * var(--t) + var(--sheet));
+}
+.live .mumble {
+  left: calc(var(--t) * -2.8);
+  top: calc(var(--t) * -1.8);
+}
+/* this word hangs, so that there is a gap to lean through */
+.live [data-stop='lean'] .word {
+  bottom: calc(var(--t) * 1.02);
+}
+.live [data-stop='lean'] .word::before,
+.live [data-stop='lean'] .word::after {
+  content: '';
+  position: absolute;
+  left: 13%;
+  bottom: calc(100% - var(--k) * 0.34);
+  width: calc(var(--t) * 0.13);
+  height: max(calc(var(--t) * 12), 100vh);
+  margin: 0;
+  background: url(img/string.webp) 0 100% / 100% auto repeat-y;
+  z-index: -1;
+}
+.live [data-stop='lean'] .word::after {
+  left: 82%;
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-stop] {
+    --c: 0.9;
+    --rest: 1.85;
+  }
+  [data-stop='run'] {
+    --c: 1.06;
+    --wide: 8.2;
+  }
+  [data-stop='run'] .word {
+    flex-direction: row;
+  }
+  [data-stop='run'] .word > * + * {
+    margin: 0 0 0 calc(var(--k) * 0.42);
+  }
+  .pennant {
+    display: none;
+  }
+  [data-stop='again'] {
+    --c: 1.5;
+  }
+  [data-stop='line'] {
+    --c: 0.82;
+  }
+  [data-stop='lean'] {
+    --c: 1.45;
+  }
+  [data-stop='bold'] {
+    --c: 1.6;
+  }
+  [data-stop='back'] {
+    --c: 0.95;
+  }
+  [data-stop='wake'] {
+    --c: 1.3;
+  }
+  .live .stop .tell {
+    left: calc(var(--in) * -1 * var(--t) + 4vw);
+    max-width: 92vw;
+  }
+  /* in a tall one it hangs in the sky, as large as there is room above the nose */
+  .stop {
+    --ring: clamp(calc(var(--t) * 4.6), calc((var(--g1) - var(--t) * 9.7) * 0.915), calc(var(--t) * 7));
+  }
+  .hoop::after {
+    display: none;
+  }
+  .live .stop > figure {
+    left: calc(var(--in) * -1 * var(--t) + 4vw);
+    margin: 0;
+  }
+  .live .stop > .hoop {
+    left: calc(96vw - var(--ring) - var(--in) * var(--t));
+  }
+  .cost {
+    left: -13%;
+  }
+  .live .hoop {
+    top: calc(var(--g1) * -1 + var(--t) * 1.7);
+    transform-origin: 50% calc(var(--t) * -1.8);
+  }
+  .live .stop .hoop::before {
+    content: '';
+    position: absolute;
+    left: 49%;
+    bottom: 93.5%;
+    width: calc(var(--t) * 0.12);
+    height: 30vh;
+    background: url(img/string.webp) 0 100% / 100% auto repeat-y;
+  }
+  [data-stop='run'] {
+    --sheet: 92vw;
+    --legs: calc(var(--t) * 2.9);
+  }
+  .cinema::after {
+    left: calc(var(--t) * -0.3);
+    right: calc(var(--t) * -0.3);
+  }
+  .cinema::before {
+    left: calc(var(--t) * -0.2);
+    right: calc(var(--t) * -0.2);
+  }
+  .live .prop {
+    display: none;
+  }
+  .inches {
+    --dec: 1.9048;
+  }
+  .inches b:first-child {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .live .prop {
+    display: none;
+  }
+}
+
+/* the trailer: the lights go out in the land, and the sheet comes closer */
+.night {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--cream);
+  touch-action: pinch-zoom;
+  --high: 100vh;
+  --tag: max(1.25rem, 1vw);
+  --lead: max(1.4rem, env(safe-area-inset-left, 0px));
+  --aside: calc(var(--tag) * 7.7 + env(safe-area-inset-right, 0px));
+  --hang: max(1.4rem, 3.2vh);
+  --foot: 16vh;
+  --wide: min(calc(100vw - var(--aside) - var(--lead)), calc((var(--high) - var(--hang) - var(--foot)) / 0.5563));
+  --left: max(var(--lead), min(calc(50vw - var(--wide) / 2), calc(100vw - var(--aside) - var(--wide))));
+  --t: calc(var(--wide) / 13);
+}
+.night::backdrop {
+  background: none;
+}
+@supports (height: 1dvh) {
+  .night {
+    --high: 100dvh;
+  }
+}
+.lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 46% 40%, rgb(30 28 78 / 0.72), rgb(10 10 34 / 0.9) 78%);
+}
+.night::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: calc(var(--hang) - var(--t) * 0.08);
+  height: calc(var(--t) * 0.15);
+  background: url(img/line.webp) 0 0 / auto 100% repeat-x;
+}
+.night .film {
+  position: absolute;
+  z-index: 1;
+  left: var(--left);
+  top: var(--hang);
+  width: var(--wide);
+}
+.night .print {
+  mix-blend-mode: normal;
+  background: #0d0c22;
+}
+.night .print > * {
+  object-fit: contain;
+}
+.night .film .print::after {
+  content: none;
+}
+.row {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--foot) * 0.62);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2.4vw;
+  pointer-events: none;
+}
+.row img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  margin-bottom: -0.4vh;
+  filter: grayscale(1) brightness(0.2) sepia(1) hue-rotate(205deg) saturate(2.4);
+}
+.row img:nth-child(3n) {
+  height: 88%;
+}
+.row img:first-child {
+  height: 94%;
+  margin: 0 1vw -1vh;
+}
+.row img:last-child {
+  height: 124%;
+  margin: 0 1vw -1vh;
+}
+.shut {
+  position: absolute;
+  z-index: 2;
+  right: max(0.9rem, env(safe-area-inset-right));
+  top: 5.5em;
+  width: 6.2em;
+  aspect-ratio: 300 / 218;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2.08em 0 0;
+  border: 0;
+  background: url(img/tag.webp) 0 0 / 100% 100%;
+  color: var(--ink);
+  font: var(--head);
+  font-size: var(--tag);
+  line-height: 0.98;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.shut:hover,
+.shut:focus-visible {
+  transform: rotate(5deg) scale(1.05);
+}
+html .night a.swing {
+  position: absolute;
+  display: grid;
+  visibility: visible;
+  transform: none;
+  font-size: calc(var(--tag) * 1.512);
+}
+html .night a.swing:hover,
+html .night a.swing:focus-visible {
+  transform: rotate(-7deg) scale(1.06);
+}
+.lay {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  left: 8vw;
+  right: 8vw;
+  text-align: center;
+  text-wrap: balance;
+}
+/* a picture from the washing line: its words stand on the cloth below it, between two buttons */
+.gallery {
+  --foot: 4.5rem;
+}
+.gallery .shut {
+  top: max(-0.1rem, env(safe-area-inset-top));
+}
+.plate {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--left) + var(--wide) * 0.05);
+  width: calc(var(--wide) * 0.9);
+  top: calc(
+    var(--hang) + var(--wide) * 0.5563 +
+      max(0.35rem, (var(--high) - var(--hang) - var(--wide) * 0.5563 - 4.5rem) * 0.25)
+  );
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+  font: var(--head);
+  font-size: clamp(1.0625rem, 2vw, 1.8rem);
+}
+.turn {
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: url(img/more.webp) 0 0 / 100%;
+  cursor: pointer;
+  rotate: 90deg;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.turn.next {
+  rotate: -90deg;
+}
+.turn:hover {
+  transform: translateY(6%);
+}
+.turn:active {
+  transform: scale(0.92);
+}
+.showing :is(.cinema, body > .swing, .away) {
+  visibility: hidden;
+}
+.live .strip {
+  transition: opacity 0.4s;
+}
+.live.showing .strip {
+  opacity: 0;
+}
+.calm.showing :is(.stop, .room, .floor) > * {
+  visibility: hidden;
+}
+@media (max-aspect-ratio: 1/1) {
+  .night {
+    --aside: 0px;
+    --lead: 2vw;
+    --hang: 19vh;
+    --foot: 15vh;
+    --wide: min(96vw, calc((var(--high) - var(--hang) - var(--foot) * 0.5 - 8.6rem) / 0.729));
+  }
+  .plate {
+    top: calc(var(--hang) + var(--wide) * 0.5563 + 0.4rem);
+  }
+  .turn {
+    width: 3rem;
+  }
+  .lights {
+    background: linear-gradient(rgb(22 20 60 / 0.86), rgb(13 12 40 / 0.95) 46%);
+  }
+  .shut {
+    left: calc(50vw - 3.1em);
+    right: auto;
+    top: calc(var(--hang) + var(--wide) * 0.729 - 1.1rem);
+  }
+  .row {
+    gap: 3.4vw;
+    height: calc(var(--foot) * 0.5);
+  }
+  .row img:nth-child(2),
+  .row img:nth-child(6) {
+    display: none;
+  }
+  html .night a.swing {
+    font-size: min(1.35rem, 8.5vw);
+  }
+  @media (pointer: coarse) and (max-width: 600px) {
+    .lay {
+      display: block;
+      top: calc(var(--hang) + var(--wide) * 0.729 + 5.4rem);
+    }
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .night {
+    --lead: max(0.6rem, env(safe-area-inset-left, 0px));
+    --tag: 1.0625rem;
+    --hang: 0.55rem;
+    --foot: 0px;
+  }
+  .row {
+    display: none;
+  }
+  .shut {
+    top: 5em;
+  }
+  .gallery {
+    --foot: 0px;
+  }
+  .plate {
+    left: auto;
+    right: max(0.9rem, env(safe-area-inset-right));
+    width: calc(var(--aside) - 1.2rem);
+    top: 6.6rem;
+    flex-wrap: wrap;
+    color: var(--cream);
+    line-height: 1.15;
+  }
+  .plate p {
+    order: 3;
+    flex: 0 0 100%;
+  }
+  .plate span {
+    color: inherit;
+  }
+}
+
+/* Play, always within reach */
+.swing {
+  position: fixed;
+  z-index: 6;
+  right: max(0.9rem, env(safe-area-inset-right));
+  top: max(-0.1rem, env(safe-area-inset-top));
+  width: 4.1em;
+  aspect-ratio: 300 / 218;
+  display: grid;
+  place-items: center;
+  padding-top: 1.48em;
+  background: url(img/tag.webp) 0 0 / 100% 100%;
+  color: var(--ink);
+  text-decoration: none;
+  font: var(--head);
+  font-size: min(clamp(1.35rem, 2.1vw, 2rem), 8.5vw);
+  transform-origin: 50% 0;
+  transform: translateY(-130%);
+  transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.swing.on {
+  transform: none;
+  visibility: visible;
+}
+/* (its string pulls it up while there are words beneath it; but not quite, where there are very many) */
+.swing.on.half {
+  transform: translateY(-37%);
+}
+.swing.on.up {
+  transform: translateY(-86%);
+}
+.swing.on:hover,
+.swing.on:focus-visible {
+  transform: rotate(-7deg) scale(1.06);
+}
+
+/* ------------------------------------------------------------------------------------------------------- the rooms
+   After the run the page is a house of cloth, seen from the side: a room, a floor, a room, a floor. The world is drawn
+   behind all of them. A floor is cloth with its edges laid over it; its lower edge hangs into the room below. */
+.covers,
+.morning {
+  position: relative;
+  z-index: 2;
+}
+.live .covers {
+  margin-top: calc(var(--fall, 0) * -1px);
+}
+.floor {
+  isolation: isolate;
+  padding: calc(var(--t) * 0.8) var(--side) calc(var(--t) * 0.5);
+  min-height: calc(var(--t) * 2.4);
+  margin-bottom: calc(var(--t) * 1.2);
+}
+.floor,
+.stop,
+.yours {
+  --cloth: none;
+  --top: none;
+  --foot: none;
+  --calm: rgb(27 28 70 / 0);
+  --shift: 0px;
+  --end: var(--shift) 100% / calc(var(--t) * 24) calc(var(--t) * 2.2) repeat-x;
+  --cut: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+}
+.floor::before,
+.floor::after,
+.yours::before,
+.yours::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: calc(var(--t) * -1.7);
+  z-index: -1;
+  pointer-events: none;
+}
+.floor::before,
+.yours::before {
+  background:
+    linear-gradient(transparent calc(var(--t) * 0.9), var(--calm) calc(var(--t) * 3.5)),
+    var(--cloth) 0 0 / calc(var(--t) * 32) auto;
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+}
+.floor::after,
+.yours::after {
+  background:
+    var(--top) 0 0 / calc(var(--t) * 2) calc(var(--t) * 2.5) repeat-x,
+    var(--foot) var(--end);
+}
+.still-asleep + .floor {
+  --shift: calc(var(--t) * -5);
+}
+.yardline + .floor,
+.yours {
+  --shift: calc(var(--t) * -13.4);
+}
+.shop + .floor {
+  --shift: calc(var(--t) * -8.6);
+}
+.floor.ground {
+  margin-bottom: 0;
+}
+.floor.ground::before,
+.floor.ground::after {
+  bottom: 0;
+  -webkit-mask: none;
+  mask: none;
+}
+.floor.ground::after {
+  background: var(--top) 0 0 / calc(var(--t) * 2) calc(var(--t) * 2.5) repeat-x;
+}
+/* with a script these pictures are fetched when one comes near them */
+html:not([class]) .gold,
+.gold.seen {
+  --cloth: url(img/cloth_a.webp);
+  --top: url(img/top_a.webp);
+  --foot: url(img/foot_a.webp);
+  --calm: rgb(190 110 60 / 0.28);
+}
+html:not([class]) .skin,
+.skin.seen {
+  --cloth: url(img/cloth_s.webp);
+  --top: url(img/top_s.webp);
+  --foot: url(img/foot_s.webp);
+}
+html:not([class]) .cloth,
+.cloth.seen,
+.seen .yours {
+  --cloth: url(img/cloth_d.webp);
+  --top: url(img/top_d.webp);
+  --foot: url(img/foot_d.webp);
+  --calm: rgb(255 244 232 / 0.3);
+}
+@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+  html:not([class]) .gold,
+  .gold.seen {
+    --cloth: url(img/s/cloth_a.webp);
+  }
+}
+.room .word {
+  position: absolute;
+  left: var(--side);
+  bottom: 0;
+  z-index: 1;
+  --c: 1.3;
+  --rest: 3;
+  --wide: 9.71;
+}
+
+/* under the covers */
+.blanket {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--t) * 44);
+  height: calc(var(--t) * 21);
+  margin-left: calc(var(--t) * -22);
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 76%, transparent);
+  mask: linear-gradient(#000 76%, transparent);
+}
+html:not([class]) .blanket,
+.seen .blanket {
+  background: url(img/blanket.webp) 0 0 / 100% auto no-repeat;
+}
+.blanket::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--t) * 15.98);
+  bottom: 0;
+  background:
+    linear-gradient(transparent, #12112c 62%),
+    url(img/cloth_n.webp) 0 calc(var(--t) * -15.98) / calc(var(--t) * 32) auto;
+}
+@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+  .blanket::after {
+    background-image: linear-gradient(transparent, #12112c 62%), url(img/s/cloth_n.webp);
+  }
+}
+@media (max-width: 719px) {
+  html:not([class]) .film,
+  .film.seen {
+    background-image: url(img/s/cotton.webp);
+  }
+}
+.covers {
+  padding-top: calc(var(--t) * 16.4);
+  overflow-x: clip;
+}
+/* one window: the theatre as large as the height allows, the name beneath it (its shorter line may stand beside it),
+   the label on the ground */
+.covers .room {
+  --high: min(calc(var(--t) * 11.4), calc(var(--vh) * 100 - var(--t) * 2.45));
+  height: var(--high);
+}
+.fort {
+  position: absolute;
+  right: calc(var(--t) * 1.2);
+  top: calc(var(--t) * 0.2);
+  width: max(
+    min(calc((var(--high) - var(--t) * 3.7) * 1.685), calc(100vw - var(--t) * 5.8)),
+    min(58vw, calc(100vw - var(--t) * 13.9), calc((var(--high) - var(--t) * 2.1) * 1.685))
+  );
+  aspect-ratio: 1264 / 750;
+}
+.fort :is(video, .poster, .go) {
+  position: absolute;
+  left: 7.28%;
+  top: 8.53%;
+  width: 85.44%;
+  height: 81.07%;
+  object-fit: cover;
+}
+.fort figcaption {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 1.4%;
+  height: 10%;
+  display: grid;
+  place-items: center;
+  color: var(--cream);
+  font-size: clamp(1.0625rem, calc(var(--t) * 0.42), 2.1rem);
+  line-height: 1;
+}
+.fort::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+html:not([class]) .fort::after,
+.fort.seen::after {
+  background-image: url(img/fort.webp);
+}
+.lamp {
+  position: absolute;
+  left: calc(var(--t) * 1.1);
+  bottom: calc(var(--t) * -0.12);
+  width: calc(var(--t) * 3.7);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lamp img {
+  width: 100%;
+}
+.covers .word {
+  left: calc(var(--t) * 5);
+  --c: 1.2;
+  --rest: 6.3;
+  --wide: 11.18;
+}
+/* somebody has switched the lamp off. The film goes on */
+.covers :is(.lamp, .word, .fort figcaption, .tell),
+.fort::after,
+.covers .floor::before,
+.covers .floor::after {
+  transition: filter 0.25s;
+}
+.out :is(.lamp, .word, .fort figcaption, .tell),
+.out .fort::after,
+.out .floor::before,
+.out .floor::after,
+html:not(.live) .out .room::before {
+  filter: brightness(0.36);
+}
+.out .lamp {
+  filter: brightness(0.5);
+}
+
+/* the morning after */
+.still-asleep {
+  height: calc(var(--t) * 9.7);
+}
+/* (the edge of the window always goes through a sheet: whoever sees nothing but whole ones does not look for more.
+   Up to 24.9 tiles of window it is the second sheet, and beyond that the third) */
+.yardline {
+  --sheet: clamp(
+    min(var(--t) * 11.4, (100vw - var(--t) * 4.6) / 2),
+    (var(--t) * 24.9 - 100vw) * 99,
+    max(var(--t) * 11.4, (100vw - var(--t) * 0.9) / 2)
+  );
+  height: calc(var(--t) * 4.59 + var(--sheet) * 0.729);
+}
+.line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--t) * -0.1);
+  margin: 0;
+  padding: calc(var(--t) * 1.1) calc(var(--t) * 1.4) calc(var(--t) * 0.6);
+  list-style: none;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--t) * 0.9);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  background: url(img/line.webp) 0 calc(var(--t) * 1.08) / auto calc(var(--t) * 0.13) repeat-x local;
+}
+.line::-webkit-scrollbar {
+  display: none;
+}
+.line li {
+  position: relative;
+  flex: none;
+}
+.line a {
+  display: block;
+  cursor: zoom-in;
+}
+.line a.print {
+  position: absolute;
+}
+.line figcaption {
+  pointer-events: none;
+}
+:is(.line, .plate) span {
+  display: inline-block;
+  color: #4a3a86;
+}
+.line :is(a, li, figure):active {
+  cursor: grabbing;
+}
+.sock {
+  width: calc(var(--t) * 1.55);
+  margin: calc(var(--t) * -0.34) calc(var(--t) * -0.1) 0;
+}
+.sock img {
+  width: 100%;
+  transform-origin: 50% 8%;
+}
+.line figure {
+  position: relative;
+  transform-origin: 50% 0;
+}
+.sheet,
+.line .film {
+  width: var(--sheet);
+}
+.sheet .shot {
+  width: 100%;
+}
+.sewing {
+  position: absolute;
+  right: calc(var(--t) * 1.1);
+  bottom: calc(var(--t) * -0.1);
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--t) * 0.28);
+}
+.sewing img {
+  width: auto;
+  height: calc(var(--t) * var(--h, 1.9));
+}
+.sewing :nth-child(2) {
+  --h: 1.65;
+}
+.sewing :nth-child(3) {
+  --h: 2.5;
+}
+.sewing :nth-child(4) {
+  --h: 1.1;
+}
+@media (max-aspect-ratio: 17/10) {
+  .sewing :nth-child(1) {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------- the small print
+   A care label like the one in cheap trousers, unfolded. Its upper end is sewn into the quilt above. What stands on it
+   is measured in the size of its letters (the questions about its width are asked in em), so that it also holds for
+   somebody who reads with large letters. */
+.about {
+  container: about / inline-size;
+  font-size: max(1.0625rem, calc(var(--t) * 0.262));
+  padding-bottom: calc(var(--t) * 0.42);
+}
+.floor:has(+ .about) {
+  z-index: 1;
+}
+.yardline :is(.word, .sewing) {
+  z-index: 2;
+}
+.leaflet {
+  --pad: min(calc(var(--t) * 1.4), 7.4cqw);
+  position: relative;
+  width: min(100cqw - var(--t) * 0.5, max(var(--t) * 20.6, 74rem));
+  margin: calc(var(--t) * -1) auto 0;
+  padding: calc(var(--t) * 1.25) var(--pad) calc(var(--t) * 0.95);
+  color: var(--ink);
+  line-height: 1.4;
+  border: 0 solid transparent;
+}
+/* (a shadow is never painted under the thing that casts it, and the fringe would show that: so the thing stands far
+   outside) */
+.leaflet::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2em calc(1.5em + 200vw) 1.5em calc(1.5em - 200vw);
+  box-shadow: 200vw 0.5em 2em rgb(50 20 60 / 0.42);
+}
+html:not([class]) .leaflet,
+.leaflet.seen {
+  background: var(--linen);
+  border-image: url(img/leaflet.webp) 224 296 192 296 fill / calc(var(--t) * 1.7) calc(var(--t) * 2.25)
+    calc(var(--t) * 1.46) / 0 round;
+}
+/* (never so large that a long word is wider than the label) */
+.leaflet h3 {
+  font: var(--head);
+  font-size: min(1.7em, 14.2cqw);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.leaflet h4 {
+  font: var(--head);
+  font-size: 1.2em;
+}
+.leaflet p {
+  margin-top: 0.4em;
+  text-wrap: pretty;
+}
+.leaflet :is(b, a) {
+  font-weight: inherit;
+  color: #4a2a9c;
+}
+.leaflet :where(ol, ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.leaf {
+  position: relative;
+  padding: 1em 0;
+}
+/* where it was folded */
+.leaf + .leaf::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--pad) * -1 + 0.7em);
+  right: calc(var(--pad) * -1 + 0.7em);
+  top: -1.5em;
+  height: 3em;
+  background: linear-gradient(
+    transparent,
+    rgb(96 66 60 / 0.07) 30%,
+    rgb(84 52 56 / 0.3) 49%,
+    rgb(255 255 255 / 0.75) 52%,
+    rgb(255 255 255 / 0.2) 64%,
+    transparent
+  );
+  -webkit-mask: linear-gradient(90deg, transparent, #000 1.4em calc(100% - 1.4em), transparent);
+  mask: linear-gradient(90deg, transparent, #000 1.4em calc(100% - 1.4em), transparent);
+  pointer-events: none;
+}
+.leaflet .word {
+  position: static;
+  --c: 1;
+  --rest: 3.4;
+  --wide: 10.1;
+  margin-bottom: 0.3em;
+}
+.intro {
+  display: grid;
+  gap: 1.3em;
+}
+.intro .word {
+  margin-bottom: -0.1em;
+}
+.climb {
+  width: 100%;
+}
+/* (beside what it belongs to, however large it is) */
+.mark,
+.round li::before {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  aspect-ratio: 1;
+  background: url(img/mark.webp) 0 0 / 100%;
+  font: var(--head);
+  font-size: 1.1em;
+}
+.leaflet .mark {
+  left: var(--x);
+  top: var(--y);
+  translate: var(--at);
+  color: inherit;
+}
+.scene {
+  position: relative;
+}
+.scene > img {
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+.round ol {
+  counter-reset: n;
+  margin-top: 0.75em;
+}
+.round li {
+  position: relative;
+  counter-increment: n;
+  padding-left: 2.8em;
+  min-height: 2.1em;
+}
+.round li + li {
+  margin-top: 0.45em;
+}
+.round li::before {
+  content: counter(n);
+  left: 0;
+  top: -0.25em;
+}
+/* the shop: stools on a piece of ground, their names sewn on it */
+.goods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 0.7em;
+  margin-top: 0.5em;
+}
+.goods li {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+}
+.goods i {
+  z-index: 1;
+  width: min(86%, 10.6em);
+  aspect-ratio: 260 / 141;
+  margin-bottom: -4.4%;
+  background: calc(var(--i) * 100% / 7) 0 / 800% 300% no-repeat;
+}
+html:not([class]) .goods i,
+.seen .goods i {
+  background-image: url(img/stalls.webp);
+}
+.goods li:hover i {
+  background-position-y: 100%;
+}
+/* (one ledge runs under a whole row of them: it belongs to the first, the others only keep its place) */
+.goods li::before {
+  content: '';
+  grid-area: 2 / 1;
+  width: 100%;
+  aspect-ratio: 334.9 / 131;
+}
+.goods li:nth-child(odd)::before {
+  justify-self: start;
+  width: 213.2%;
+  margin-left: -6.6%;
+  aspect-ratio: 714 / 131;
+  background: 0 0 / 100% 100% no-repeat;
+}
+html:not([class]) .goods li:nth-child(odd)::before,
+.seen .goods li:nth-child(odd)::before {
+  background-image: url(img/s/ledge_a.webp);
+}
+.leaflet .goods b,
+.act li {
+  padding: 0.22em 0.8em 0.16em;
+  color: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 0 solid transparent;
+  border-image: url(img/label.webp) 22 30 23 30 fill / 0.4em 0.54em 0.4em 0.54em / 0 stretch round;
+}
+.leaflet .goods b {
+  grid-area: 2 / 1;
+  z-index: 1;
+  align-self: center;
+  padding-inline: 0.58em;
+}
+.goods span {
+  padding: 0 0.7em;
+  text-wrap: balance;
+}
+/* the number, measured */
+.tape {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 0.7em;
+  filter: drop-shadow(0 0.1em 0.14em rgb(60 30 60 / 0.5));
+}
+.tape li {
+  --high: 3.9em;
+  height: var(--high);
+  padding: calc(var(--high) * 0.346) 0 0 0.5em;
+  border: 0 solid transparent;
+  border-block-width: calc(var(--high) * 0.124);
+  line-height: 1;
+  white-space: nowrap;
+  background: 0 0 / calc(var(--high) * 3.81) 100% border-box padding-box;
+} /* (without the shadow in the picture: it would end where the tape ends) */
+html:not([class]) .tape li,
+.seen .tape li {
+  background-image: url(img/tape.webp);
+}
+.leaflet .tape b {
+  display: inline-block;
+  min-width: 2.35em;
+  font: var(--head);
+  font-size: 1.2em;
+}
+/* three acts: from blue to gold, then mirrored, then only drawn */
+.places h3 {
+  margin-bottom: 0.35em;
+}
+.act + .act {
+  margin-top: 0.9em;
+}
+.act ul {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 0.45em 0.5em;
+  margin: 0.15em -0.46em 0.35em;
+  padding: 1.34em 1.2em 1.42em;
+}
+.act ul::before,
+.act ul::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 0 solid transparent;
+}
+html:not([class]) .act ul::before,
+.seen .act ul::before {
+  border-image: url(img/m/plot_n.webp) 60 fill / 1.76em / 0 stretch;
+}
+html:not([class]) .dusk ul::after,
+.seen .dusk ul::after {
+  border-image: url(img/m/plot_a.webp) 60 fill / 1.76em / 0 stretch;
+  -webkit-mask: linear-gradient(90deg, transparent 28%, #000 62%);
+  mask: linear-gradient(90deg, transparent 28%, #000 62%);
+}
+html:not([class]) .lamplight ul::before,
+.seen .lamplight ul::before {
+  border-image-source: url(img/m/plot_s.webp);
+}
+.lamplight ul {
+  flex-direction: row-reverse;
+}
+.act p {
+  margin-top: 0.2em;
+}
+.untold p {
+  margin: 0.3em 0 0;
+  padding: 0.72em 1.4em;
+  border: 0.15em dashed #6b5a9e;
+  border-radius: 1.9em;
+  text-align: center;
+  text-wrap: balance;
+}
+/* keys */
+.hands table {
+  width: 100%;
+  margin-top: 0.3em;
+  border-spacing: 0;
+  text-align: left;
+}
+.hands :is(th, td) {
+  padding: 0.08em 0.5em 0.08em 0;
+  font-weight: inherit;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.hands thead th {
+  font: var(--head);
+  font-size: 1.1em;
+  color: #4a2a9c;
+}
+.hands img {
+  display: inline-block;
+  width: auto;
+  height: 1.9em;
+  object-fit: contain;
+  margin: -0.1em 0.15em -0.1em 0;
+  vertical-align: middle;
+}
+.hands td {
+  text-wrap: balance;
+}
+.hands td span {
+  white-space: nowrap;
+}
+kbd i {
+  font-style: normal;
+}
+kbd {
+  position: relative;
+  display: inline-block;
+  min-width: 2.1em;
+  padding: 0.4em 0.62em 0.56em;
+  font: inherit;
+  line-height: 1;
+  text-align: center;
+  color: var(--ink);
+  border: 0 solid transparent;
+  border-image: url(img/cap.webp) 44 44 50 44 fill / 0.66em 0.66em 0.75em 0.66em;
+}
+.pair section + section,
+.pair > * + * {
+  margin-top: 1.5em;
+}
+.stuck img {
+  width: min(100%, 17em);
+  margin: -0.4em 0 0.2em;
+}
+@container about (max-width: 22em) {
+  /* a narrow phone: what to do, and the keys below it */
+  .hands :is(table, thead, tbody) {
+    display: block;
+  }
+  .hands tr {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+  }
+  .hands thead td {
+    display: none;
+  }
+  .hands tbody th {
+    grid-column: 1 / -1;
+    padding-top: 0.55em;
+  }
+}
+@container about (max-width: 15em) {
+  /* very large letters on a phone */
+  .leaflet :is(.goods, .tape) {
+    grid-template-columns: 100%;
+  }
+  .goods li:nth-child(n)::before {
+    width: 100%;
+    margin: 0;
+    aspect-ratio: 357 / 131;
+    background-size: 100% 100%;
+  }
+  html:not([class]) .goods li::before,
+  .seen .goods li::before {
+    background-image: url(img/s/ledge_a.webp);
+  }
+  .act ul {
+    padding-inline: 0.5em;
+  }
+  .leaflet thead th {
+    font-size: min(1em, 7.6cqw);
+  }
+}
+@container about (max-width: 11em) {
+  /* and on the smallest one */
+  .hands td span {
+    white-space: normal;
+  }
+}
+@container about (min-width: 38em) {
+  /* from an upright tablet on: four stools in a row */
+  .goods {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 1em;
+  }
+  .goods span {
+    padding: 0 0.3em;
+  }
+  .act ul {
+    padding-inline: 5.4em;
+  }
+  .leaflet .goods b {
+    padding-inline: 0.8em;
+  }
+  .goods li:nth-child(n)::before {
+    width: 100%;
+    margin: 0;
+    aspect-ratio: 442.5 / 131;
+  }
+  .goods li:nth-child(4n + 1)::before {
+    width: 400%;
+    aspect-ratio: 1770 / 131;
+  }
+  html:not([class]) .goods li:nth-child(odd)::before,
+  .seen .goods li:nth-child(odd)::before {
+    background-image: none;
+  }
+  html:not([class]) .goods li:nth-child(4n + 1)::before,
+  .seen .goods li:nth-child(4n + 1)::before {
+    background-image: url(img/ledge_a.webp);
+  }
+  .tape {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .tape li {
+    --high: 3.7em;
+    background-size: 200% 100%;
+  }
+  .leaflet .tape b {
+    min-width: 2.05em;
+  }
+}
+@container about (min-width: 48em) {
+  /* wide enough for five names in a row */
+  .act ul {
+    gap: 0.3em;
+    min-height: 3.6em;
+    margin: 0;
+    padding: 0.5em 1em;
+  }
+  html:not([class]) .act ul::before,
+  .seen .act ul::before {
+    border-image: url(img/m/ledge_n.webp) 0 70 fill / 0 1.9em / 0 stretch;
+  }
+  html:not([class]) .dusk ul::after,
+  .seen .dusk ul::after {
+    border-image: url(img/m/ledge_a.webp) 0 70 fill / 0 1.9em / 0 stretch;
+  }
+  html:not([class]) .lamplight ul::before,
+  .seen .lamplight ul::before {
+    border-image-source: url(img/m/ledge_s.webp);
+  }
+}
+@container about (min-width: 54em) {
+  /* a tablet lying on its side: two columns */
+  .leaflet {
+    --pad: calc(var(--t) * 1.05);
+    width: min(100cqw - var(--t) * 2.2, max(var(--t) * 20.6, 74rem));
+  }
+  .leaflet .word {
+    --rest: 14;
+  }
+  .intro {
+    grid-template: 'word word' auto 'kind kind' auto 'round scene' 1fr 'round climb' auto / 5fr 7fr;
+    gap: 1.5em 2.6em;
+  }
+  .intro .word {
+    grid-area: word;
+    flex-direction: row;
+    --wide: 15.6;
+    --rest: 5;
+  }
+  .intro .word > * + * {
+    margin: 0 0 0 calc(var(--k) * 0.34);
+  }
+  .kind {
+    grid-area: kind;
+  }
+  .round {
+    grid-area: round;
+  }
+  .scene {
+    grid-area: scene;
+    align-self: start;
+  }
+  .climb {
+    grid-area: climb;
+    align-self: end;
+  }
+  .sizes {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    column-gap: 2em;
+    align-items: center;
+  }
+  .sizes p {
+    margin: 0;
+  }
+  .tape {
+    grid-column: 1 / -1;
+  }
+  .act {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    column-gap: 2em;
+    align-items: center;
+  }
+  .act ul {
+    grid-area: 2 / 1 / 3 / 3;
+    margin-top: 0.25em;
+  }
+  .act p {
+    margin: 0;
+  }
+  .act + .act {
+    margin-top: 0.5em;
+  }
+  .untold h4 {
+    display: none;
+  }
+  .untold p {
+    grid-column: 1 / -1;
+  }
+  .made {
+    columns: 3;
+    column-gap: 2.2em;
+  }
+  .made h3 {
+    column-span: all;
+  }
+  .made p {
+    break-inside: avoid;
+    margin: 0;
+    padding-top: 0.4em;
+  }
+}
+@container about (min-width: 62em) {
+  .tape {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .tape li {
+    --high: 3.9em;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 32em) minmax(16em, 1fr);
+    column-gap: 1.8em;
+  }
+  .pair > * + * {
+    margin: 0;
+  }
+  .pair section + section {
+    margin-top: 1.1em;
+  }
+  .hands :is(th, td) {
+    padding-right: 0.3em;
+  }
+}
+@container about (min-width: 76em) {
+  /* everything else */
+  .leaflet {
+    --pad: calc(var(--t) * 1.4);
+  }
+  .intro {
+    grid-template-areas: 'word word' 'kind scene' 'round scene' 'round climb';
+  }
+  .leaflet .tape b {
+    min-width: 2.35em;
+  }
+  .pair {
+    grid-template-columns: 7fr 5fr;
+    column-gap: 2.8em;
+  }
+  .hands :is(th, td) {
+    padding-right: 0.5em;
+  }
+}
+
+/* help yourself. Everybody takes something. Upright, and for large letters: the name on a ledge, one's own stool on a
+   ground of its own with its note, the others on one another, and a label with what every system wants to know. Where
+   there is room for it, everything is in one window (below) */
+.take {
+  container: take / inline-size;
+  font-size: max(1.0625rem, calc(var(--t) * 0.27));
+  --edge: max(calc(var(--t) * 0.8), calc(50vw - var(--t) * 12.3));
+  --seat: calc(var(--t) * 4.9);
+}
+.take > * {
+  --k: min(calc(var(--t) * 0.95), calc((100vw - var(--side) * 2 - var(--t) * 1.05) / 9.45));
+}
+.shop {
+  padding: calc(var(--t) * 0.9) var(--side) 0;
+}
+#download {
+  scroll-margin-top: calc(var(--t) * 0.9);
+}
+.shop .word {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  font-size: 1em;
+  --k: inherit;
+}
+.bf {
+  height: auto;
+  max-width: none;
+}
+.first .bf {
+  width: auto !important;
+  height: calc(var(--k) * 1.12);
+  margin: 0 0 calc(var(--k) * 0.19) calc(var(--k) * 0.24);
+}
+.first .bf:nth-child(4) {
+  height: calc(var(--k) * 0.62);
+}
+.ledge {
+  width: calc(var(--k) * 9.45 + var(--t) * 1.2);
+  max-width: calc(100% + var(--t) * 0.3);
+  margin-left: calc(var(--t) * -0.1);
+  padding: calc(var(--t) * 0.5) calc(var(--t) * 0.55) calc(var(--t) * 0.52);
+  border: 0 solid transparent;
+}
+.ledge .tell {
+  position: relative;
+  font-size: 1.06em;
+}
+html:not([class]) .ledge,
+.seen .ledge {
+  border-image: url(img/ledge_d.webp) 62 90 62 90 fill / calc(var(--t) * 0.775) calc(var(--t) * 1.125) /
+    calc(var(--t) * 0.22) stretch;
+}
+.feast {
+  display: none;
+}
+.table {
+  list-style: none;
+  margin: calc(var(--t) * 2.7) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.system {
+  position: relative;
+  width: var(--seat);
+}
+.system + .system {
+  margin-top: calc(var(--t) * -0.14);
+}
+.system:nth-child(even) {
+  translate: calc(var(--t) * -0.3) 0;
+}
+.system:nth-child(3n) {
+  translate: calc(var(--t) * 0.34) 0;
+}
+.system .seat {
+  position: relative;
+  display: block;
+  width: var(--seat);
+  aspect-ratio: 520 / 224;
+  margin: 0 auto;
+  bottom: calc(var(--t) * -0.1);
+  z-index: 1;
+  color: var(--cream);
+  font-size: calc(var(--seat) * 0.155);
+}
+.pose {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pose img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 300%;
+  max-width: none;
+}
+.slack > .pose img {
+  transform: translateY(-33.3333%);
+}
+.flat > .pose img {
+  transform: translateY(-66.6667%);
+}
+.system .seat span {
+  inset: -22% 0 22%;
+}
+.system .seat.slack span {
+  translate: 0 6%;
+}
+.system .seat.flat span {
+  translate: 0 15%;
+}
+.system .linen {
+  color: var(--ink);
+}
+.system .rose span {
+  font-size: 0.78em;
+  margin-bottom: 0.1em;
+}
+.copy {
+  position: absolute;
+  left: 50%;
+  bottom: 82%;
+  width: calc(var(--t) * 0.8);
+  aspect-ratio: 150 / 261;
+  margin-left: calc(var(--t) * -0.4);
+  background: url(img/reflex.webp) 0 0 / 100% 100%;
+  transform-origin: 50% 100%;
+}
+.price {
+  display: none;
+  place-items: center;
+  position: absolute;
+  color: var(--ink);
+  line-height: 1;
+  transform-origin: 50% 0;
+}
+html:not([class]) .system:first-child .price,
+.yours .price {
+  display: grid;
+  left: 101%;
+  top: 14%;
+  width: calc(var(--t) * 1.5);
+  aspect-ratio: 300 / 223;
+  margin-left: calc(var(--t) * -0.75);
+  padding-top: calc(var(--t) * 0.34);
+  background: url(img/price.webp) 0 0 / 100% 100%;
+  font-size: calc(var(--t) * 0.56);
+}
+.yours .slack > .price {
+  translate: 0 40%;
+}
+.yours .flat > .price {
+  translate: 0 80%;
+}
+.system.yours {
+  --seat: calc(var(--t) * 6.4);
+  width: 100%;
+  translate: none;
+  margin-bottom: calc(var(--t) * 2.5);
+}
+.yours::before,
+.yours::after {
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  top: calc(var(--seat) * 0.4308);
+}
+.mine {
+  position: relative;
+  margin: calc(var(--t) * 0.72) auto 0;
+  max-width: min(100%, 34em);
+  font-size: 1em;
+  text-wrap: pretty;
+}
+.mine:empty {
+  display: none;
+}
+.take > .floor {
+  padding-left: calc(var(--t) * 0.2);
+  padding-right: calc(var(--t) * 0.2);
+}
+/* (a phone lying on its side: the stool stands beside the name, and the others in a row) */
+@media (min-aspect-ratio: 1/1) {
+  .table {
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: calc(var(--t) * -2.3);
+  }
+  .system:nth-child(n) {
+    --seat: min(calc(var(--t) * 4.6), calc((100vw - var(--side) * 2 - var(--t)) / 5));
+    margin-top: 0;
+    translate: none;
+  }
+  .system.yours:nth-child(n) {
+    --seat: calc(var(--t) * 6.4);
+  }
+  .yours .seat {
+    margin: 0 calc(var(--t) * 0.7) 0 auto;
+  }
+  /* (nobody knows whose is whose: all six in a row) */
+  .table:where(:not(:has(.yours))) {
+    margin-top: calc(var(--t) * 0.7);
+  }
+  :where(.table:not(:has(.yours))) .system:nth-child(n) {
+    --seat: min(calc(var(--t) * 4.6), calc((100vw - var(--side) * 2 - var(--t)) / 6));
+  }
+  html:not([class]) .system:first-child .price {
+    display: none;
+  }
+}
+/* what is written for every system. It is made of the same cloth as the small print */
+.care {
+  --pad: calc(var(--t) * 0.9);
+  position: relative;
+  max-width: 44em;
+  margin: 0 auto;
+  padding: calc(var(--t) * 0.62) var(--pad) calc(var(--t) * 0.72);
+  color: var(--ink);
+  line-height: 1.34;
+  text-wrap: pretty;
+  border: 0 solid transparent;
+}
+.care::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--t) * 0.6) calc(var(--t) * 0.5) calc(var(--t) * 0.18);
+  background: rgb(60 24 62 / 0.42);
+  filter: blur(calc(var(--t) * 0.2));
+}
+html:not([class]) .care,
+.cloth.seen .care {
+  background: var(--linen);
+  border-image: url(img/leaflet.webp) 224 296 192 296 fill / calc(var(--t) * 1.45) calc(var(--t) * 1.92)
+    calc(var(--t) * 1.24) / 0 round;
+}
+.care h3 {
+  font: var(--head);
+  font-size: min(1.6em, 13.4cqw);
+  text-align: center;
+}
+.care a,
+.mine a {
+  color: #4a2a9c;
+}
+.care dl {
+  margin: 0.7em 0 0;
+  display: grid;
+  gap: 0.5em;
+}
+.care dt {
+  display: inline;
+  font: var(--head);
+  font-size: 1.14em;
+  line-height: 1;
+  color: #4a2a9c;
+  margin-right: 0.18em;
+}
+.care dd {
+  display: inline;
+  margin: 0;
+}
+.care dl:has(.yours) .yours {
+  display: none;
+}
+.care :target,
+.care [tabindex='-1']:focus {
+  outline: 0.18em dashed #4a2a9c;
+  outline-offset: 0.3em;
+  border-radius: 0.3em;
+}
+#iphone {
+  scroll-margin-top: calc(var(--t) * 3);
+}
+@media (min-height: 640px) and (min-aspect-ratio: 5/4) {
+  @container take (min-width: 58em) {
+    .take > *:nth-child(n) {
+      --label: clamp(30em, 46vw, max(36em, calc(var(--t) * 10.6)));
+      --unit: min(var(--t), calc((100vw - var(--edge) * 2) / 22.4));
+      --room: calc(var(--vh) * 100 - var(--t) * 1.6);
+      --k: min(calc(var(--t) * 0.98), calc((100vw - var(--edge) * 2 - var(--label) - var(--t) * 1.45) / 9.45));
+    }
+    .shop {
+      min-height: var(--room);
+      padding: calc(var(--t) * 0.9) var(--edge) 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .table {
+      align-self: stretch;
+      margin: auto 0 0;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .system:nth-child(n) {
+      --seat: calc(var(--unit) * 3.2);
+      margin: 0;
+      translate: none;
+    }
+    .system.yours:nth-child(n) {
+      --seat: calc(var(--unit) * 4.5);
+      width: var(--seat);
+    }
+    .yours .seat {
+      margin: 0;
+    }
+    .yours::before,
+    .yours::after,
+    .mine {
+      display: none;
+    }
+    .feast {
+      position: absolute;
+      left: var(--edge);
+      right: var(--edge);
+      bottom: 0;
+      display: flex;
+      align-items: flex-end;
+    }
+    .feast img {
+      position: absolute;
+      bottom: 0;
+      width: auto;
+    }
+    .feast :nth-child(1) {
+      left: 25%;
+      height: calc(var(--t) * 2.9);
+    }
+    .feast :nth-child(2) {
+      left: 44%;
+      height: calc(var(--t) * 3.1);
+    }
+    .system:nth-child(n) .price {
+      display: grid;
+      left: 50%;
+      top: 90%;
+      width: calc(var(--unit) * 2);
+      aspect-ratio: 330 / 192;
+      margin-left: calc(var(--unit) * -1);
+      padding-top: calc(var(--unit) * 0.46);
+      background: url(img/cost.webp) 0 0 / 100% 100%;
+      font-size: calc(var(--unit) * 0.36);
+    }
+    html:not([class]) .system:first-child .price,
+    .system.yours:nth-child(n) .price {
+      display: grid;
+      left: 50%;
+      top: 90%;
+      translate: none;
+      width: calc(var(--t) * 1.5);
+      aspect-ratio: 300 / 223;
+      margin-left: calc(var(--t) * -0.75);
+      padding-top: calc(var(--t) * 0.34);
+      background-image: url(img/price.webp);
+      font-size: calc(var(--t) * 0.56);
+    }
+    .take > .floor {
+      padding: 0;
+      min-height: calc(var(--t) * 2.6);
+    }
+    /* (below the label there is not always room for a teapot) */
+    @media (min-height: 860px) {
+      .feast :nth-child(2) {
+        display: none;
+      }
+      .feast :nth-child(3) {
+        left: 47%;
+        height: calc(var(--t) * 3.3);
+      }
+      .feast :nth-child(4) {
+        right: 0;
+        height: calc(var(--t) * 2.5);
+      }
+    }
+    @media (max-height: 859px) {
+      .feast :nth-child(n + 3) {
+        display: none;
+      }
+    }
+    .care {
+      position: absolute;
+      right: var(--edge);
+      top: calc(var(--t) * 1.15 - var(--room));
+      width: var(--label);
+      max-width: none;
+    }
+    .care dl:has(.yours) .yours {
+      display: block;
+      margin: 0 -0.7em;
+      padding: 0.42em 0.7em 0.4em;
+      border: 0 solid transparent;
+      border-image: url(img/label_gold.webp) 22 30 23 30 fill / 0.5em 0.68em / 0 stretch round;
+    }
+    /* (it hangs on a safety pin in the hem of the small print) */
+    .care::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--t) * -2.62) calc(var(--t) * 1.08) auto;
+      height: calc(var(--t) * 3.12);
+    }
+    html:not([class]) .care::after,
+    .cloth.seen .care::after {
+      background:
+        url(img/pin.webp) 50% 0 / calc(var(--t) * 1.35) auto no-repeat,
+        url(img/sling.webp) 0 100% / 100% calc(100% - var(--t) * 0.47) no-repeat;
+    }
+  }
+}
+
+/* off you go: the feet from close by. Beside the word stands the first stool again, and beside that lies somebody
+   else's suggestion */
+.goodbye {
+  --k: min(calc(var(--t) * 1.15), calc((100vw - var(--t) * 10.8) / 7.74));
+  --free: calc(100vw - var(--t) * 2.4 - var(--k) * 7.74);
+  height: calc(var(--t) * 8.4);
+  z-index: 1;
+  overflow-x: clip;
+}
+.goodbye .word {
+  --k: inherit;
+}
+.feet {
+  position: absolute;
+  right: calc(var(--t) * -0.6);
+  bottom: calc(var(--t) * -0.9);
+  width: max(calc(var(--t) * 13.25), 56vw);
+  aspect-ratio: 1440 / 920;
+}
+html:not([class]) .feet,
+.calm .seen .feet {
+  background: url(img/feet.webp) 0 0 / 100% 100%;
+}
+.feet b {
+  position: absolute;
+  left: 23.2%;
+  bottom: 53.5%;
+  padding: 0.42em 0.95em 0.34em;
+  translate: -20% calc(var(--t) * -1.2);
+  color: var(--ink);
+  font: var(--head);
+  font-size: max(1.0625rem, calc(var(--t) * 0.36));
+  white-space: nowrap;
+  background: var(--woven);
+  border: 0 solid transparent;
+  border-image: url(img/label.webp) 22 30 23 30 fill / 0.5em 0.68em 0.5em 0.68em / 0 stretch round;
+}
+.feet::after {
+  content: '';
+  position: absolute;
+  left: 23.2%;
+  bottom: 53%;
+  width: 3px;
+  height: calc(var(--t) * 1.3);
+  border-radius: 2px;
+  background: repeating-linear-gradient(#fff6e4 0 8px, transparent 8px 11px);
+  filter: drop-shadow(0 1px 1px rgb(30 20 60 / 0.6));
+}
+.goodbye .play {
+  --w: min(calc(var(--t) * 6), calc(var(--free) * 0.54));
+  left: calc(var(--side) + var(--k) * 7.74 + var(--t) * 0.2);
+  width: var(--w);
+  font-size: calc(var(--w) / 6);
+}
+.goodbye .tag {
+  width: calc(var(--w) * 0.25);
+  margin-left: calc(var(--w) * -0.125);
+  padding-top: calc(var(--w) * 0.057);
+  font-size: calc(var(--w) * 0.093);
+}
+.nap {
+  --w: min(calc(var(--t) * 5), calc(var(--free) * 0.42));
+  position: absolute;
+  left: calc(var(--side) + var(--k) * 7.74 + var(--t) * 0.5 + min(calc(var(--t) * 6), calc(var(--free) * 0.54)));
+  bottom: calc(var(--t) * -0.16);
+  width: var(--w);
+  aspect-ratio: 640 / 207;
+  display: grid;
+  place-items: center;
+  background: url(img/pillow.webp) 0 0 / 100% 100%;
+  color: var(--ink);
+  text-decoration: none;
+  font: var(--head);
+  font-size: max(1rem, calc(var(--w) * 0.096));
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.nap:hover {
+  transform: scale(1.03, 0.88);
+}
+.nap:active {
+  transform: scale(1.06, 0.74);
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 47em) {
+  .nap {
+    font-size: 1.0625rem;
+    line-height: 0.92;
+    white-space: normal;
+    text-align: center;
+    padding: 0 0.9em;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .yard .sheep {
+    display: none;
+  }
+  .sewing :nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 5/4) {
+  .yard {
+    display: none;
+  }
+}
+/* and the label in the hem. Oi comes down to it and takes a bow */
+.ground {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: calc(var(--t) * 0.7);
+  padding: calc(var(--t) * 0.62) var(--side) calc(var(--t) * 0.5);
+}
+/* (as wide as the longest sum, so that nothing moves while it is counted) */
+.ground .tally {
+  min-width: min(100%, 21.6em);
+  text-wrap: pretty;
+}
+.tally b,
+.one {
+  white-space: nowrap;
+}
+@media (max-width: 29em) {
+  .tally br {
+    display: none;
+  }
+}
+.last-words {
+  flex: 1 1 24em;
+  max-width: 46em;
+  margin: 0;
+  font-size: max(1.0625rem, calc(var(--t) * 0.27));
+}
+html:not([class]) .last-words,
+.seen .last-words {
+  background: var(--linen);
+  border-image: url(img/leaflet.webp) 224 296 192 296 fill / calc(var(--t) * 1.45) calc(var(--t) * 1.92)
+    calc(var(--t) * 1.24) / 0 round;
+}
+.last-words p {
+  margin-top: 0.42em;
+}
+.last-words p span,
+.hold {
+  display: inline-block;
+}
+.wash {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.1em 0.8em;
+  text-align: center;
+}
+
+.wash svg {
+  width: min(12.6em, 100%);
+  height: auto;
+  fill: none;
+  stroke: #4a2a9c;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bow {
+  float: right;
+  width: calc(var(--t) * 0.78);
+  aspect-ratio: 190 / 333;
+  margin: 0 calc(var(--t) * 0.2) 0 calc(var(--t) * 0.95);
+  transform-origin: 50% 100%;
+}
+html:not(.live) .bow {
+  rotate: -38deg;
+  background:
+    url(img/oi_eyes.webp) 0 0 / 100% 100%,
+    url(img/oi.webp) 0 0 / 100% 100%;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .room .word {
+    --c: 0.9;
+    --rest: 1.85;
+  }
+  .covers .word {
+    left: var(--side);
+    --c: 0.76;
+    --rest: 1.85;
+  }
+  .covers .room {
+    height: calc(var(--t) * 13.6);
+  }
+  .fort {
+    left: 3vw;
+    right: auto;
+    width: 94vw;
+    top: calc(var(--t) * 0.5);
+    aspect-ratio: 944 / 762;
+  }
+  .fort :is(video, .poster, .go) {
+    left: 9.75%;
+    top: 8.4%;
+    width: 80.51%;
+    height: 81.36%;
+  }
+  html:not([class]) .fort::after,
+  .fort.seen::after {
+    background-image: url(img/s/fort.webp);
+  }
+  .lamp {
+    width: calc(var(--t) * 2.9);
+    left: auto;
+    right: calc(var(--t) * 0.4);
+    transform: scaleX(-1);
+  }
+  /* (under the longer line there is room for a smaller one) */
+  .still-asleep {
+    height: calc(var(--t) * 12.4);
+  }
+  .still-asleep .oi,
+  .yardline .oi {
+    width: calc(var(--t) * 0.6);
+  }
+  .sheet,
+  .line .film {
+    width: 82vw;
+  }
+  .line {
+    gap: calc(var(--t) * 0.45);
+    padding-left: 4vw;
+    padding-right: 4vw;
+  }
+  .yardline {
+    height: calc(var(--t) * 11.6);
+  }
+  .sewing {
+    right: 4vw;
+  }
+  .sewing :not(:nth-child(2)) {
+    display: none;
+  }
+  .sewing :nth-child(2) {
+    --h: 1.12;
+  }
+  .goodbye {
+    --k: min(calc(var(--t) * 1.2), calc((100vw - var(--side) * 2) / 7.74));
+    height: calc(var(--t) * 13.4);
+  }
+  .goodbye .word {
+    bottom: calc(var(--t) * 2.5);
+  }
+  .goodbye .play {
+    --w: min(calc(var(--t) * 5.8), 54vw);
+    left: var(--side);
+  }
+  .feet {
+    right: auto;
+    left: calc(var(--t) * 3.4);
+    bottom: calc(var(--t) * 4.1);
+    width: calc(var(--t) * 13.25);
+  }
+  .nap {
+    --w: min(calc(var(--t) * 4.6), 39vw);
+    left: auto;
+    right: calc(var(--side) * 0.5);
+    font-size: calc(var(--w) * 0.118);
+    line-height: 0.92;
+    white-space: normal;
+    text-align: center;
+    padding: 0 0.9em;
+  }
+}
+
+/* -------------------------------------------------------------------------------------------------- the still page
+   The same story as a picture book: a piece of sky, the word standing on its ground, the ground with the label on it;
+   and the ground hangs into the next sky. */
+html:not([class]) :is(video, .hold) {
+  display: none;
+} /* (nobody to start them; their pictures are there) */
+html:not(.live) .still {
+  z-index: 0;
+}
+html:not(.live) .strip {
+  display: flow-root;
+}
+html:not(.live) .strip > .oi {
+  bottom: auto;
+  top: calc(var(--t) * -3.02);
+}
+html:not(.live) .stage::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: calc(var(--vh) * 100 - 1px);
+  height: calc(var(--t) * 2.2 + 1px);
+  background:
+    url(img/foot_n.webp) 0 100% / calc(var(--t) * 24) calc(var(--t) * 2.2) repeat-x,
+    linear-gradient(rgb(27 28 70 / 0.42) 0 0),
+    url(img/cloth_n.webp) 0 calc(var(--g0) - var(--vh) * 100) / calc(var(--t) * 32) auto;
+  -webkit-mask: url(img/steps.webp) 0 100% / calc(var(--t) * 24) calc(var(--t) * 2.2) repeat-x;
+  mask: url(img/steps.webp) 0 100% / calc(var(--t) * 24) calc(var(--t) * 2.2) repeat-x;
+}
+html:not(.live) .stop {
+  --lines: 1;
+  --air: 4.6;
+  --line: calc(var(--air) * var(--t) + var(--k) * (1.248 + 1.223 * (var(--lines) - 1)));
+  padding: calc(var(--air) * var(--t)) var(--side) calc(var(--t) * 0.9);
+  margin-bottom: calc(var(--t) * 1.2);
+  position: relative;
+  --shift: calc(var(--n) * var(--t) * -6.7);
+  --cloth: url(img/cloth_a.webp);
+  --top: url(img/top_a.webp);
+  --foot: url(img/foot_a.webp);
+  --sky: var(--dusk);
+  --near: url(img/near_a.webp);
+  --mid: url(img/mid_a.webp);
+  --n: 0;
+}
+html:not(.live) .stop::before,
+html:not(.live) .stop::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+html:not(.live) .stop::before {
+  z-index: -2;
+  top: calc(var(--t) * -1.5);
+  height: calc(var(--line) + var(--t) * 2);
+  background:
+    var(--near) calc(var(--n) * -7 * var(--t)) calc(100% + var(--t) * 2.6) / calc(var(--t) * 34) auto repeat-x,
+    var(--mid) calc(var(--n) * -4.3 * var(--t) - var(--t) * 9) calc(100% + var(--t) * 0.9) / calc(var(--t) * 30) auto
+      repeat-x,
+    linear-gradient(var(--sky));
+}
+html:not(.live) .stop::after {
+  z-index: -1;
+  top: var(--line);
+  bottom: calc(var(--t) * -1.7);
+  background:
+    var(--foot) var(--end),
+    var(--top) 0 0 / calc(var(--t) * 2) calc(var(--t) * 2.5) repeat-x,
+    var(--cloth) calc(var(--n) * -11 * var(--t)) 0 / calc(var(--t) * 32) auto;
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+}
+html:not(.live) :is([data-stop='hills'], [data-stop='run']) {
+  --cloth: url(img/cloth_n.webp);
+  --top: url(img/top_n.webp);
+  --foot: url(img/foot_n.webp);
+  --near: url(img/near_n.webp);
+  --mid: url(img/mid_n.webp);
+}
+html:not(.live) :is([data-stop='line'], [data-stop='lean']) {
+  --sky: var(--night);
+}
+html:not(.live) :is([data-stop='bold'], [data-stop='back'], [data-stop='wake']) {
+  --sky: var(--dawn);
+  --near: url(img/near_m.webp);
+  --mid: url(img/mid_m.webp);
+}
+html:not(.live) :is([data-stop='hills'], [data-stop='back'], [data-stop='wake']) {
+  --lines: 2;
+}
+html:not(.live) [data-stop='run'] {
+  --n: 1;
+  --air: 8;
+  --lines: 2;
+}
+html:not(.live) [data-stop='again'] {
+  --n: 2;
+}
+html:not(.live) [data-stop='line'] {
+  --n: 3;
+}
+html:not(.live) [data-stop='lean'] {
+  --n: 4;
+}
+html:not(.live) [data-stop='bold'] {
+  --n: 5;
+}
+html:not(.live) [data-stop='back'] {
+  --n: 6;
+}
+html:not(.live) [data-stop='wake'] {
+  --n: 9;
+}
+/* these are not hills: one step closer. And once more in the morning */
+html:not(.live) :is([data-stop='hills'], [data-stop='wake']) {
+  --air: 9.6;
+  --face: 34;
+  --chin: -1;
+  --who: url(img/giant_n.webp);
+}
+html:not(.live) [data-stop='wake'] {
+  --who: url(img/giant_m.webp);
+}
+html:not(.live) [data-stop='hills'] {
+  scroll-margin-top: calc(var(--t) * -2);
+  margin-top: calc(var(--vh) * 100 - var(--g0));
+}
+html:not(.live) [data-stop='hills']::before {
+  top: 0;
+  height: calc(var(--line) + var(--t) * 0.5);
+}
+html:not(.live) :is([data-stop='hills'], [data-stop='wake'])::before {
+  background:
+    var(--near) 0 calc(100% + var(--t) * 4.7) / calc(var(--t) * 34) auto repeat-x,
+    var(--mid) calc(var(--t) * -9) calc(100% + var(--t) * 3.3) / calc(var(--t) * 30) auto repeat-x,
+    var(--who) right calc(var(--chin) * var(--t)) bottom calc(var(--t) * 0.3) / calc(var(--face) * var(--t)) auto
+      no-repeat,
+    linear-gradient(var(--sky));
+}
+html:not(.live) .stop .word {
+  position: relative;
+}
+html:not(.live) .stop .tell {
+  margin-top: calc(var(--t) * 0.78);
+}
+html:not(.live) .stop .word::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + var(--t) * 0.1);
+  bottom: calc(var(--k) * 0.195);
+  width: calc(var(--t) * 0.78);
+  aspect-ratio: 190 / 333;
+  margin: 0;
+  background:
+    url(img/oi_eyes.webp) 0 0 / 100% 100%,
+    url(img/oi.webp) 0 0 / 100% 100%;
+}
+html:not(.live) .cinema {
+  right: calc(var(--t) * 1.3);
+  top: calc(var(--line) - var(--legs) - var(--sheet) * 0.647);
+}
+html:not(.live) .cord {
+  display: none;
+}
+html:not(.live) [data-stop='line'] .word::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--t) * -0.35);
+  right: calc(var(--t) * -1.2);
+  bottom: calc(var(--t) * -0.06);
+  height: calc(var(--t) * 0.46);
+  border-image: url(img/cord.webp) 51 67 0 56 / calc(var(--t) * 0.46) calc(var(--t) * 0.604) 0 calc(var(--t) * 0.505) /
+    0 round;
+}
+html:not(.live) .hoop {
+  z-index: 0;
+  right: calc(var(--t) * 0.9);
+  top: calc(var(--line) - var(--t) * 3.5);
+}
+html:not(.live) .cost {
+  background-image: url(img/cost_gold.webp);
+}
+html:not(.live) .pennant {
+  left: calc(var(--k) * 5.78 + var(--side) + var(--t) * 1.6);
+  top: calc(var(--line) - var(--t) * 2.9);
+  margin: 0;
+}
+/* the whole sleeper in the morning, with the number above them and the names where they belong. --lv: in a narrow
+   window the labels hang at different heights */
+html:not(.live) [data-stop='body'] {
+  --k: 0px;
+  --n: 8;
+  --air: 11.2;
+  --wide: min(calc(var(--t) * 21.6), 97vw);
+  --sky: var(--dawn);
+  --near: url(img/near_m.webp);
+  --mid: url(img/mid_m.webp);
+  padding-bottom: calc(var(--t) * 1.9);
+  overflow-x: clip;
+}
+html:not(.live) [data-stop='body']::before {
+  top: calc(var(--t) * -1.5);
+  background:
+    var(--near) calc(var(--t) * -3) calc(100% + var(--t) * 4.7) / calc(var(--t) * 34) auto repeat-x,
+    var(--mid) calc(var(--t) * -9) calc(100% + var(--t) * 2.9) / calc(var(--t) * 30) auto repeat-x,
+    url(img/giant_m.webp) 50% calc(100% - var(--t) * 1.2) / var(--wide) auto no-repeat,
+    linear-gradient(var(--sky));
+}
+html:not(.live) .sum {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--t) * 0.5);
+  width: min(calc(var(--t) * 12.4), 88vw);
+  height: auto;
+  transform: translateX(-50%);
+}
+html:not(.live) .names {
+  position: absolute;
+  left: calc(50% - var(--wide) / 2);
+  top: calc(var(--line) - var(--t) * 0.7 - var(--wide) * 0.3125);
+  width: var(--wide);
+  height: 0;
+  isolation: isolate;
+}
+html:not(.live) .names li {
+  --here: calc((100vw - var(--wide)) / 2 + var(--x) * var(--wide));
+  --high: max(16px, calc(var(--up, 0.024) * var(--wide)));
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * var(--wide));
+  width: 0;
+  height: 0;
+}
+html:not(.live) .names li::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -1.5px;
+  bottom: -5px;
+  width: 3px;
+  height: calc(var(--high) + 9px);
+  border-radius: 2px;
+  background: repeating-linear-gradient(#fff6e4 0 8px, transparent 8px 11px);
+}
+html:not(.live) .names span {
+  position: absolute;
+  left: 0;
+  bottom: var(--high);
+  transform: translateX(calc(-50% + var(--side, 0) * 50%));
+}
+html:not(.live) .inches {
+  bottom: calc(var(--t) * -0.1);
+}
+html:not(.live) .inches i {
+  transform: translateX(calc(50vw - var(--inch) * var(--dec) * 21));
+}
+html:not(.live) .inches b {
+  color: #b4341f;
+}
+html:not(.live) [data-stop='lean'] .word {
+  transform: skewX(-12.5deg);
+  transform-origin: 0 100%;
+}
+html:not(.live) [data-stop='bold'] .word {
+  transform: scale(1.06, 0.92);
+  transform-origin: 0 90%;
+}
+html:not(.live) [data-stop='again'] .word::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 5%;
+  right: 3%;
+  bottom: calc(var(--k) * 1.34);
+  height: calc(var(--t) * 1.4);
+  background: url(img/reflex.webp) 0 100% / calc(var(--t) * 0.8) auto space no-repeat;
+}
+html:not(.live) [data-stop='again'] {
+  overflow-x: clip;
+}
+html:not(.live) [data-stop='wake'] {
+  padding-bottom: calc(var(--t) * 15);
+  margin: 0;
+}
+html:not(.live) [data-stop='wake']::after {
+  bottom: 0;
+  -webkit-mask: none;
+  mask: none;
+  background:
+    var(--top) 0 0 / calc(var(--t) * 2) calc(var(--t) * 2.5) repeat-x,
+    var(--cloth) calc(var(--n) * -11 * var(--t)) 0 / calc(var(--t) * 32) auto;
+}
+html:not(.live) .covers {
+  margin-top: calc(var(--t) * -13.6);
+  z-index: 3;
+}
+html:not(.live) .mumble {
+  right: calc(var(--t) * 10.7);
+  top: calc(var(--t) * 2.4);
+  rotate: -4deg;
+}
+html:not(.live) .room::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: calc(var(--t) * -1.6);
+  bottom: 0;
+  background: linear-gradient(var(--day));
+}
+html:not(.live) .covers .room::before {
+  top: calc(var(--t) * -4);
+  background:
+    radial-gradient(circle at 24% 58%, rgb(255 214 130 / 0.55), rgb(255 150 70 / 0.2) 28%, rgb(30 14 40 / 0.62) 70%),
+    linear-gradient(rgb(27 28 70 / 0.9), transparent 34%),
+    url(img/tent.webp) 30% 20% / calc(var(--t) * 46) auto;
+}
+/* the sleeper in the morning, behind two rows of hills, as in the first view */
+html:not(.live) .still-asleep {
+  --giant: 23.4;
+  --gx: calc(50vw - var(--t) * 10.6);
+  --gy: 0.7;
+  --my: -4.1;
+  --ny: -6.6;
+}
+html:not(.live) .still-asleep::before {
+  background:
+    url(img/near_m.webp) calc(50vw - var(--t) * 6) calc(100% - var(--ny) * var(--t)) / calc(var(--t) * 40) auto repeat-x,
+    url(img/mid_m.webp) calc(50vw - var(--t) * 15) calc(100% - var(--my) * var(--t)) / calc(var(--t) * 34) auto repeat-x,
+    url(img/giant_m.webp) var(--gx) calc(100% - var(--gy) * var(--t)) / calc(var(--giant) * var(--t)) auto no-repeat,
+    linear-gradient(var(--day));
+}
+html:not(.live) .goodbye {
+  z-index: auto;
+}
+html:not(.live) .goodbye::before {
+  background:
+    url(img/mid_m.webp) calc(50vw - var(--t) * 21) calc(100% + var(--t) * 4.1) / calc(var(--t) * 34) auto repeat-x,
+    linear-gradient(var(--dawn));
+}
+html:not(.live) .yardline::before {
+  background:
+    url(img/near_m.webp) calc(50vw - var(--t) * 22) calc(100% + var(--t) * 6.4) / calc(var(--t) * 42) auto repeat-x,
+    url(img/mid_m.webp) calc(50vw - var(--t) * 3) calc(100% + var(--t) * 3.2) / calc(var(--t) * 36) auto repeat-x,
+    linear-gradient(var(--day));
+}
+html:not(.live) .about::before {
+  background: linear-gradient(#afcff4, #dcd6ea 20%, #fbdde2 50%, #dcd6ea 80%, #afcff4);
+}
+html:not(.live) .shop::before {
+  top: 0;
+  background: linear-gradient(var(--dream));
+}
+html:not(.live) .swing {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1), (max-height: 640px) {
+  html:not(.live) .names li {
+    --high: calc(var(--y) * var(--wide) + var(--lv, 0) * 2.12em + 0.35em);
+  }
+  html:not(.live) .names span {
+    transform: translateX(clamp(4px - var(--here), -50%, 100vw - 8px - 100% - var(--here)));
+  }
+  html:not(.live) .names :is(li:nth-child(2), li:nth-child(4)) {
+    --lv: 1;
+  }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+  html:not(.live) [data-stop='body'] {
+    --air: 12.8;
+  }
+  html:not(.live) .sum {
+    width: calc(var(--t) * 9);
+  }
+}
+@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+  html:not(.live) .stop {
+    --cloth: url(img/s/cloth_a.webp);
+    --near: url(img/s/near_a.webp);
+    --mid: url(img/s/mid_a.webp);
+  }
+  html:not(.live) :is([data-stop='hills'], [data-stop='run']) {
+    --cloth: url(img/s/cloth_n.webp);
+    --near: url(img/s/near_n.webp);
+    --mid: url(img/s/mid_n.webp);
+  }
+  html:not(.live) .stage::after {
+    background-image: url(img/foot_n.webp), linear-gradient(rgb(27 28 70 / 0.42) 0 0), url(img/s/cloth_n.webp);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  html:not(.live) .stop {
+    --air: 4;
+    --ring: calc(var(--t) * 6.2);
+  }
+  html:not(.live) :is([data-stop='line'], [data-stop='lean'], [data-stop='bold'], [data-stop='back']) {
+    --air: 8.2;
+  }
+  html:not(.live) .hoop {
+    z-index: auto;
+    left: 5vw;
+    right: auto;
+    top: calc(var(--t) * 0.5);
+  }
+  html:not(.live) .hoop::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    left: 49%;
+    bottom: 93.5%;
+    width: calc(var(--t) * 0.12);
+    height: calc(var(--t) * 2.2);
+    background: url(img/string.webp) 0 100% / 100% auto repeat-y;
+  }
+  html:not(.live) :is([data-stop='hills'], [data-stop='wake']) {
+    --air: 7.4;
+    --face: 22;
+    --chin: -0.8;
+  }
+  html:not(.live) [data-stop='run'] {
+    --air: 9;
+    --lines: 1;
+  }
+  html:not(.live) .cinema {
+    --legs: calc(var(--t) * 1.9);
+    left: 4vw;
+    right: auto;
+    top: calc(var(--line) - var(--legs) - var(--sheet) * 0.729);
+  }
+  html:not(.live) [data-stop='body'] {
+    --air: 13.4;
+    --wide: 104vw;
+  }
+  html:not(.live) [data-stop='body']::before {
+    background-position:
+      0 calc(100% + var(--t) * 5.2),
+      calc(var(--t) * -9) calc(100% + var(--t) * 1.9),
+      50% calc(100% - var(--t) * 2.2),
+      0 0;
+  }
+  html:not(.live) .names {
+    top: calc(var(--line) - var(--t) * 1.7 - var(--wide) * 0.3125);
+  }
+  html:not(.live) .names li:nth-child(5) {
+    --lv: 1;
+  }
+  html:not(.live) .names li:nth-child(3) {
+    --lv: 2;
+  }
+  html:not(.live) .names li:nth-child(4) {
+    --lv: 3;
+  }
+  html:not(.live) [data-stop='wake'] {
+    padding-bottom: calc(var(--t) * 10);
+  }
+  html:not(.live) .covers {
+    margin-top: calc(var(--t) * -8.6);
+  }
+  html:not(.live) .mumble {
+    right: auto;
+    left: 4vw;
+    top: calc(var(--t) * 1.9);
+  }
+  html:not(.live) .still-asleep {
+    --giant: 15;
+    --gx: calc(50vw - var(--t) * 10.2);
+    --gy: 2.2;
+    --my: -2.2;
+    --ny: -5.4;
+  }
+  html:not(.live) .goodbye::before {
+    background-position-y: calc(100% + var(--t) * 0.4), 0;
+  }
+  html:not(.live) .feet {
+    z-index: -1;
+  }
+  html:not(.live) .goodbye::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--t) * 7);
+    background: url(img/near_m.webp) calc(50vw - var(--t) * 9) calc(100% + var(--t) * 2.8) / calc(var(--t) * 34) auto
+      repeat-x;
+  }
+}
+/* somebody reads with very large letters on a small screen: the captions keep out of the pictures, and the names of the
+   places stand in rows */
+html.big .more {
+  display: none;
+}
+html.big .ribbon {
+  font-size: min(5.5vw, calc(var(--t) * 0.6));
+  white-space: nowrap;
+}
+html.big .nap {
+  font-size: calc(var(--t) * 0.5);
+}
+@media (min-aspect-ratio: 1/1) {
+  html.big .ledge {
+    width: calc(100% - var(--t) * 9);
+  }
+}
+html.big :is(.film, .sheet) figcaption {
+  font-size: calc(var(--t) * 0.56);
+  line-height: 1.08;
+}
+html.big .cost {
+  --w: calc(var(--t) * 2.6);
+  font-size: calc(var(--t) * 0.54);
+}
+html.big .hoop .go::before {
+  width: 30%;
+  margin: 0 0 -2% -6%;
+}
+html.big .feet b {
+  translate: -64% calc(var(--t) * -1.2);
+}
+html.big .names {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+  width: auto;
+  height: auto;
+  margin: calc(var(--t) * 0.7) 0 0;
+  font-size: calc(var(--t) * 0.6);
+}
+html.big .names li {
+  position: static;
+  width: auto;
+  height: auto;
+}
+html.big .names li::before {
+  display: none;
+}
+html.big .names span {
+  position: static;
+  transform: none;
+}
+/* what nobody has come near yet is not fetched */
+.calm :is(.stop, .room):not(.seen)::before,
+.calm :is(.stop, .room):not(.seen)::after {
+  background-image: none !important;
+}

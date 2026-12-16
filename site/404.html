@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/the-hills-are-snoring/">
+<title>Nobody lives here: The Hills Are Snoring</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a2f5e">
+<link rel="icon" type="image/png" sizes="64x64" href="play/icon-64.png">
+<link rel="preload" href="fonts/Baloo2-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow-x: hidden; }
+  .stage { min-height: calc(var(--vh) * 100); }
+  .title h1 { margin: 0; font: var(--head); font-size: calc(var(--w) * .172); line-height: .92; color: var(--cream); text-align: center; text-wrap: balance; -webkit-text-stroke: .14em #2a1f5c; paint-order: stroke fill; }
+  .title .ribbon { margin-top: calc(var(--t) * .35); }
+  @media (max-aspect-ratio: 1/1) { .title { left: calc(50vw - var(--w) / 2); } .title .ribbon { left: 50%; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="still" aria-hidden="true"><i class="s-moon"></i><i class="s-giant"></i><i class="s-far"></i><i class="s-mid"></i><i class="s-near"></i><i class="s-ground"></i></div>
+  <header class="title">
+    <h1>Nobody lives&nbsp;here</h1>
+    <p class="ribbon">this page has nodded off</p>
+  </header>
+  <div class="strip">
+    <div class="doors">
+      <a class="seat play" href="./"><span>Home</span></a>
+      <a class="seat down" href="play/"><span>Play</span></a>
+      <p class="tell free">It may never have existed. Not even the ? knows the way from here.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

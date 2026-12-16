@@ -65,6 +65,7 @@ Everything in here was made for this game, and the programs that made it are in 
 - **The cloth** is modelled and lit in Blender by Python scripts: [docs/ART.md](docs/ART.md), [tools/art](tools/art).
 - **The music and all sounds** are synthesised: [docs/AUDIO.md](docs/AUDIO.md), [tools/audio](tools/audio).
 - **A robot** plays the whole game from the first step to the last word after every larger change. It takes about a minute: [tools/tour.sh](tools/tour.sh).
+- **The website** is plain HTML, CSS and JavaScript: [site](site). Its land is drawn the way the game draws it. [tools/publish.sh](tools/publish.sh) puts it online together with the browser version.
 
 [docs/DESIGN.md](docs/DESIGN.md) explains the whole thing, and gives the story away. Play first. The other papers: [levels](docs/LEVELS.md), [interface](docs/UI.md).
 
