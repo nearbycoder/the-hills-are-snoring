@@ -583,6 +583,9 @@ namespace Hills.Game
             return false;
         }
 
+        /// <summary>Alt and Enter, or the keys for a screenshot, are meant for the computer and not for the game.</summary>
+        static bool Chord(Keyboard k) => k.altKey.isPressed || k.ctrlKey.isPressed || k.leftMetaKey.isPressed || k.rightMetaKey.isPressed;
+
         static Gamepad mine;
 
         static bool Fresh(Gamepad g)
@@ -645,7 +648,7 @@ namespace Hills.Game
             var t = Touchscreen.current;
             if (k != null && k.anyKey.wasPressedThisFrame)
             {
-                any = true;
+                any = !Chord(k) && !k.shiftKey.isPressed;
                 if (!(Window.Phone && k.escapeKey.wasPressedThisFrame))
                     Use(Device.Keys);
             } // the back button of a phone comes as Esc
@@ -714,7 +717,8 @@ namespace Hills.Game
                 buyAll |= Is(k, Act.Spend);
                 swap |= Hit(k, Act.Swap);
                 travel |= Hit(k, Act.Map);
-                ok |= k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame;
+                ok |=
+                    !Chord(k) && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame) || k.spaceKey.wasPressedThisFrame;
                 back |= k.escapeKey.wasPressedThisFrame || k.backspaceKey.wasPressedThisFrame;
                 if (k.qKey.wasPressedThisFrame || k.pageUpKey.wasPressedThisFrame || k.leftBracketKey.wasPressedThisFrame)
                     page = -1;

@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Hills.EditorTools
 {
@@ -89,7 +90,16 @@ namespace Hills.EditorTools
 
         public static void Mac() => Make(BuildTarget.StandaloneOSX, "mac/The Hills Are Snoring.app");
 
-        public static void Windows() => Make(BuildTarget.StandaloneWindows64, "windows/The Hills Are Snoring.exe");
+        /// <summary>Direct3D 11 first: every computer that can run the game has it, and it is the one that has been tried out.</summary>
+        public static void Windows()
+        {
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
+            PlayerSettings.SetGraphicsAPIs(
+                BuildTarget.StandaloneWindows64,
+                new[] { GraphicsDeviceType.Direct3D11, GraphicsDeviceType.Direct3D12 }
+            );
+            Make(BuildTarget.StandaloneWindows64, "windows/The Hills Are Snoring.exe");
+        }
 
         public static void Linux() => Make(BuildTarget.StandaloneLinux64, "linux/TheHillsAreSnoring.x86_64");
 
