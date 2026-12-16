@@ -1,0 +1,39 @@
+@font-face { font-family: "Baloo 2"; src: url(fonts/Baloo2-ExtraBold.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url(fonts/Nunito-Black.woff2) format("woff2"); font-weight: 900; font-display: swap; }
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #17132e; color: #fff2d8; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { font: 900 1rem/1.4 "Nunito", ui-rounded, system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* the game fills everything that no camera or rounded corner takes away */
+#room { position: fixed; inset: 0; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+#game { display: block; width: 100%; height: 100%; outline: 0; background: #17132e; touch-action: none; }
+
+/* the cover: a quilt with a zip across it, drawn by cover.js */
+#cover { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#below { position: fixed; left: 0; right: 0; top: calc(var(--seam, 62%) + var(--tape, 4rem)); bottom: max(1.2rem, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: .8rem; padding: 0 1.2rem; text-align: center; pointer-events: none; transition: opacity .25s; }
+#say { font: 800 clamp(1.15rem, 3.4vmin, 2rem)/1.15 "Baloo 2", ui-rounded, system-ui, sans-serif; text-shadow: 0 2px 0 #17132e, 0 0 14px #17132e, 0 0 14px #17132e; }
+#say b { display: inline-block; min-width: 3.2em; color: #ffc94a; font: inherit; }
+#hands { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem 1.6rem; font-size: clamp(.85rem, 2vmin, 1.1rem); text-shadow: 0 1px 0 #17132e, 0 0 10px #17132e; }
+#hands span { display: inline-flex; align-items: center; gap: .45rem; }
+kbd { display: inline-grid; place-items: center; min-width: 2em; height: 2em; padding: .12em .55em 0; border-radius: .5em; background: #fff2d8; box-shadow: inset 0 -.18em 0 #e0b98c, 0 0 0 .14em #17132e; color: #17132e; font: 800 .9em/1 "Baloo 2", ui-rounded, system-ui, sans-serif; text-shadow: none; }
+.open #below { opacity: 0; }
+.gone #cover, .gone #below { display: none; }
+.thumbs .keys, .keyboard .thumb { display: none !important; }
+
+/* something went wrong, or the phone stands upright */
+.sign { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; background: linear-gradient(#17132e99, #17132ecc), #2b2257 url(art/quilt.webp) center / cover; text-align: center; }
+.sign h1 { font: 800 clamp(1.5rem, 6vmin, 2.6rem)/1.1 "Baloo 2", ui-rounded, system-ui, sans-serif; text-shadow: 0 2px 0 #17132e, 0 0 16px #17132e; text-wrap: balance; }
+.sign p { max-width: 34rem; text-shadow: 0 1px 0 #17132e, 0 0 10px #17132e; text-wrap: pretty; }
+.sign img { width: min(30vmin, 8rem); height: auto; }
+.sign a, .sign button { display: inline-block; padding: .7rem 1.5rem .8rem; border: 0; border-radius: 999px; background: #fff2d8; box-shadow: 0 0 0 3px #ff9a66, 0 6px 0 3px #17132e66; color: #17132e; font: 800 1.15rem/1.1 "Baloo 2", ui-rounded, system-ui, sans-serif; text-decoration: none; text-shadow: none; cursor: pointer; }
+.sign .ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem 1.4rem; margin-top: .6rem; }
+.sign a:focus-visible, .sign button:focus-visible { outline: 4px solid #5fe0b0; outline-offset: 5px; }
+.oops #oops { display: flex; }
+#turn img { animation: lie 3.2s ease-in-out infinite; }
+@keyframes lie { 0%, 25% { transform: none; } 50%, 85% { transform: rotate(90deg); } 100% { transform: none; } }
+@media (max-aspect-ratio: 1/1) { .thumbs:not(.oops) #turn { display: flex; } }
+#turn .large { display: none; }
+@media (min-width: 600px) { #turn .large { display: inline; } #turn .small { display: none; } }
+@media (prefers-reduced-motion: reduce) { #turn img { animation: none; transform: rotate(90deg); } }

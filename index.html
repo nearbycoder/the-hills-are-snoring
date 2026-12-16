@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Hills Are Snoring: a free incremental platformer in your browser</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A free incremental platformer for your browser. Run short courses on a sleeping giant. The body learns your best run by heart and repeats it for ever, and the number goes up.">
+<meta name="theme-color" content="#2a2f5e">
+<link rel="canonical" href="https://nearbycoder.github.io/the-hills-are-snoring/">
+<link rel="icon" type="image/png" sizes="64x64" href="play/icon-64.png">
+<link rel="apple-touch-icon" href="play/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Hills Are Snoring">
+<meta property="og:title" content="The Hills Are Snoring">
+<meta property="og:description" content="A platformer about not getting up. Free, in the browser.">
+<meta property="og:url" content="https://nearbycoder.github.io/the-hills-are-snoring/">
+<meta property="og:image" content="https://nearbycoder.github.io/the-hills-are-snoring/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Somebody enormous sleeps under a quilt. A small white exclamation mark runs past, and a row of golden ones does exactly the same.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "The Hills Are Snoring",
+  "description": "An incremental platformer about not getting up. You run short courses on a sleeping giant, the body learns your best run by heart and repeats it for ever, and the land wakes from blue dusk to gold.",
+  "url": "https://nearbycoder.github.io/the-hills-are-snoring/",
+  "image": "https://nearbycoder.github.io/the-hills-are-snoring/og.jpg",
+  "genre": ["Platformer", "Incremental game"],
+  "gamePlatform": ["Web browser", "Windows", "macOS", "Linux", "Android"],
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Windows 10, macOS 12, Linux, Android 8, or anything with a current browser",
+  "playMode": "https://schema.org/SinglePlayer",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "author": { "@type": "Person", "name": "nearbycoder", "url": "https://github.com/nearbycoder" },
+  "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+  "trailer": {
+    "@type": "VideoObject",
+    "name": "The Hills Are Snoring, trailer",
+    "description": "Fifty-nine seconds from the game, with sound.",
+    "contentUrl": "https://nearbycoder.github.io/the-hills-are-snoring/media/trailer.mp4",
+    "thumbnailUrl": "https://nearbycoder.github.io/the-hills-are-snoring/og.jpg",
+    "duration": "PT59S",
+    "uploadDate": "2026-12-16"
+  }
+}
+</script>
+<link rel="preload" href="fonts/Baloo2-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css" onerror="this.onerror = null; this.href = 'style.css?again'">
+<script>
+/* live: the land moves. calm: somebody has asked for less motion. Neither: the page is a picture book,
+   and that is also what is left if main.js does not arrive */
+(function (root) {
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still\b/.test(location.search);
+  root.className = calm ? 'calm' : 'live';
+  addEventListener('DOMContentLoaded', function () { if (!self.awake) root.removeAttribute('class'); });
+})(document.documentElement);
+</script>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<a class="swing" href="play/">Play</a>
+<main>
+
+<!-- The first view, and behind it the run: nine stops on one piece of land. They stand side by side while the land
+     moves, and one below the other when it holds still -->
+<section class="track" id="top">
+  <div class="stage">
+    <div class="still" aria-hidden="true"><i class="s-moon"></i><i class="s-giant"></i><i class="s-far"></i><i class="s-mid"></i><i class="s-near"></i><i class="s-ground"></i></div>
+    <header class="title">
+      <h1><img src="img/logo.webp" srcset="img/s/logo.webp 820w, img/m/logo.webp 1060w, img/logo.webp 1500w" sizes="(max-aspect-ratio: 1/1) 79vw, 75vh" width="1500" height="460" alt="The Hills Are Snoring" fetchpriority="high"></h1>
+      <i class="home" aria-hidden="true"></i>
+      <p class="ribbon">a platformer about not getting up</p>
+    </header>
+    <div class="strip">
+      <div class="doors">
+        <a class="seat play" href="play/"><span>Play</span><b class="tag">free</b></a>
+        <a class="seat down" href="#download" data-jump><span>Download</span></a>
+        <p class="tell free">Right here in the browser. <a href="#about" data-jump>What is it?</a></p>
+        <p class="tell hint" hidden><kbd><i aria-hidden="true">←</i><span class="unseen">left arrow</span></kbd> <kbd><i aria-hidden="true">→</i><span class="unseen">right arrow</span></kbd> <kbd>Space</kbd> The ! is yours.</p>
+      </div>
+      <div class="yard" aria-hidden="true"><img class="sheep" src="img/sheep_sleep.webp" width="420" height="220" alt="" loading="lazy"><p class="sign">DO NOT WAKE</p></div>
+      <a class="more" href="#hills" aria-label="What this is"><i></i></a>
+
+      <section class="stop" data-stop="hills">
+        <i class="here" id="hills"></i>
+        <h2 class="word"><img src="img/w_these_are.webp" srcset="img/s/w_these_are.webp 1090w, img/w_these_are.webp 2141w" sizes="(max-aspect-ratio: 1/1) 88vw, 60vw" width="2141" height="313" alt="These are" loading="lazy"><img src="img/w_not_hills.webp" srcset="img/s/w_not_hills.webp 1049w, img/w_not_hills.webp 2061w" sizes="(max-aspect-ratio: 1/1) 88vw, 60vw" width="2061" height="313" alt="not hills" loading="lazy"></h2>
+        <p class="tell">This is a giant who has overslept. You are Oi, the urge to get&nbsp;up.</p>
+      </section>
+
+      <section class="stop" data-stop="run">
+        <h2 class="word"><img src="img/w_you.webp" srcset="img/s/w_you.webp 434w, img/w_you.webp 853w" sizes="(max-aspect-ratio: 1/1) 45vw, 25vw" width="853" height="313" alt="You" loading="lazy"><img src="img/w_run.webp" srcset="img/s/w_run.webp 426w, img/w_run.webp 837w" sizes="(max-aspect-ratio: 1/1) 45vw, 25vw" width="837" height="312" alt="run" loading="lazy"></h2>
+        <figure class="film cinema"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><div class="print"><img class="poster" src="img/p_run.webp" width="1280" height="720" alt="" loading="lazy"><video muted loop playsinline preload="none" width="1280" height="720" src="media/run.mp4" data-clip="run" aria-label="The Little Toe: one fast run, followed by the crowd that has learned it"></video></div><figcaption><a class="reel" href="media/trailer.mp4"><img src="img/go.webp" width="200" height="200" alt="" loading="lazy"><span>The trailer, with sound</span></a></figcaption></figure>
+        <img class="prop" style="--at: .4; --wide: 2.5" src="img/sheep_sleep.webp" width="420" height="220" alt="" loading="lazy"><img class="prop" style="--at: 11.2; --wide: 1.9" src="img/sheep_stand.webp" width="420" height="305" alt="" loading="lazy">
+        <p class="tell">You live in the little toe. Every course takes 3 to 20 seconds. Every finish pays tingles.</p>
+      </section>
+
+      <section class="stop" data-stop="again">
+        <p class="pennant" aria-hidden="true"><b>The Little Toe</b><span>best 3.36</span><em>40 Reflexes</em></p>
+        <h2 class="word"><img src="img/w_again.webp" srcset="img/s/w_again.webp 650w, img/w_again.webp 1278w" sizes="(max-aspect-ratio: 1/1) 80vw, 50vw" width="1278" height="313" alt="Again" loading="lazy"></h2>
+        <p class="tell">The body learns your best run by heart and repeats it for ever: a Reflex. Soon there are hundreds. Beat your best, and all of them learn the new run at&nbsp;once.</p>
+      </section>
+
+      <section class="stop" data-stop="line">
+        <h2 class="word"><img src="img/w_underline.webp" srcset="img/s/w_underline.webp 1163w, img/w_underline.webp 2285w" sizes="(max-aspect-ratio: 1/1) 88vw, 60vw" width="2285" height="313" alt="Underline" loading="lazy"></h2>
+        <i class="cord"></i>
+        <p class="tell">Your moves are text formatting, sold one by one, for tingles. This one draws a line under your feet. You land on it. <span class="keys"><kbd>Space</kbd> <kbd>Space</kbd></span></p>
+        <figure class="hoop"><img class="poster" src="img/p_line.webp" width="520" height="520" alt="" loading="lazy"><video muted loop playsinline preload="none" width="520" height="520" src="media/line.mp4" data-clip="line" aria-label="Underline: a line is drawn in mid-air, and Oi lands on it"></video><img class="ring" src="img/hoop.webp" width="819" height="896" alt="" loading="lazy"><img class="badge" src="img/badge_line.webp" width="236" height="236" alt="" loading="lazy"><b class="cost" data-move="line" data-price="790"><i class="unseen">costs </i>790<i class="unseen"> tingles</i></b></figure>
+      </section>
+
+      <section class="stop" data-stop="lean">
+        <h2 class="word"><img src="img/w_italic.webp" srcset="img/s/w_italic.webp 652w, img/w_italic.webp 1281w" sizes="(max-aspect-ratio: 1/1) 80vw, 50vw" width="1281" height="313" alt="Italic" loading="lazy"></h2>
+        <p class="tell">Lean in. Slide through the low gaps. <span class="keys"><kbd>Shift</kbd></span></p>
+        <figure class="hoop"><img class="poster" src="img/p_lean.webp" width="520" height="520" alt="" loading="lazy"><video muted loop playsinline preload="none" width="520" height="520" src="media/lean.mp4" data-clip="lean" aria-label="Italic: Oi leans in and slides through a low gap"></video><img class="ring" src="img/hoop.webp" width="819" height="896" alt="" loading="lazy"><img class="badge" src="img/badge_lean.webp" width="236" height="236" alt="" loading="lazy"><b class="cost" data-move="lean" data-price="1.2e+07"><i class="unseen">costs </i>12.0 M<i class="unseen"> tingles</i></b></figure>
+      </section>
+
+      <section class="stop" data-stop="bold">
+        <h2 class="word"><img src="img/w_bold.webp" srcset="img/s/w_bold.webp 553w, img/w_bold.webp 1086w" sizes="(max-aspect-ratio: 1/1) 80vw, 50vw" width="1086" height="313" alt="Bold" loading="lazy"></h2>
+        <p class="tell">Drop like a full stop. Bounce back higher than you fell. <span class="keys"><kbd>C</kbd></span></p>
+        <figure class="hoop"><img class="poster" src="img/p_bold.webp" width="520" height="520" alt="" loading="lazy"><video muted loop playsinline preload="none" width="520" height="520" src="media/bold.mp4" data-clip="bold" aria-label="Bold: Oi drops through three layers of lace, lands with a thump and is off again"></video><img class="ring" src="img/hoop.webp" width="819" height="896" alt="" loading="lazy"><img class="badge" src="img/badge_bold.webp" width="236" height="236" alt="" loading="lazy"><b class="cost" data-move="bold" data-price="1.7e+12"><i class="unseen">costs </i>1.70 T<i class="unseen"> tingles</i></b></figure>
+      </section>
+
+      <section class="stop" data-stop="back">
+        <h2 class="word"><img src="img/w_second.webp" srcset="img/s/w_second.webp 829w, img/w_second.webp 1628w" sizes="(max-aspect-ratio: 1/1) 88vw, 50vw" width="1628" height="313" alt="Second" loading="lazy"><img src="img/w_thought.webp" srcset="img/s/w_thought.webp 1007w, img/w_thought.webp 1978w" sizes="(max-aspect-ratio: 1/1) 88vw, 50vw" width="1978" height="313" alt="Thought" loading="lazy"></h2>
+        <p class="tell">Be where you were two seconds ago. Keep the speed you have now. <span class="keys"><kbd>V</kbd></span></p>
+        <figure class="hoop"><img class="poster" src="img/p_back.webp" width="520" height="520" alt="" loading="lazy"><video muted loop playsinline preload="none" width="520" height="520" src="media/back.mp4" data-clip="back" aria-label="Second Thought: from the bottom of a well straight back to where Oi was two seconds ago"></video><img class="ring" src="img/hoop.webp" width="819" height="896" alt="" loading="lazy"><img class="badge" src="img/badge_back.webp" width="236" height="236" alt="" loading="lazy"><b class="cost" data-move="back" data-price="5.1e+17"><i class="unseen">costs </i>510 Qa<i class="unseen"> tingles</i></b></figure>
+      </section>
+
+      <section class="stop" data-stop="body">
+        <h2 class="unseen">The land wakes</h2>
+        <ul class="names">
+          <li style="--x: .113; --y: .178; --up: .132; --side: -.4"><span>The Little Toe</span></li>
+          <li style="--x: .225; --y: .126"><span>The Shin</span></li>
+          <li style="--x: .317; --y: .101; --up: .046"><span>The Knee</span></li>
+          <li style="--x: .444; --y: .068"><span>The Belly</span></li>
+          <li style="--x: .552; --y: .146; --up: .05"><span>The Hand</span></li>
+          <li style="--x: .868; --y: .05"><span>and ten more</span></li>
+        </ul>
+        <img class="sum" src="img/number.webp" width="1231" height="290" alt="One sextillion" loading="lazy">
+        <p class="tell">Sx: a one with twenty-one noughts. At every new size the giant does something in their sleep. Some of it&nbsp;stays.</p>
+        <div class="inches" aria-hidden="true"><i><b style="--at: 2">100 <u>Itch</u></b><b style="--at: 3">1 K <u>Twitch</u></b><b style="--at: 6">1 M <u>Fidget</u></b><b style="--at: 9">1 B <u>Stir</u></b><b style="--at: 12">1 T <u>Stretch</u></b><b style="--at: 15">1 Qa <u>Yawn</u></b><b style="--at: 18">1 Qi <u>Groan</u></b><b style="--at: 21">1 Sx <u>Roll</u></b></i></div>
+      </section>
+
+      <section class="stop" data-stop="wake">
+        <h2 class="word"><img src="img/w_wakey.webp" srcset="img/s/w_wakey.webp 723w, img/w_wakey.webp 1420w" sizes="(max-aspect-ratio: 1/1) 80vw, 40vw" width="1420" height="311" alt="Wakey" loading="lazy"><img src="img/w_wakey_2.webp" srcset="img/s/w_wakey_2.webp 724w, img/w_wakey_2.webp 1422w" sizes="(max-aspect-ratio: 1/1) 80vw, 40vw" width="1422" height="311" alt="wakey" loading="lazy"></h2>
+        <p class="tell">That was not a yes.</p>
+        <p class="mumble">five more minutes</p>
+      </section>
+
+      <div class="oi" aria-hidden="true"><i></i><b></b></div>
+    </div>
+  </div>
+</section>
+
+<!-- Act two, under the quilt: a theatre, and a lamp which can be switched off -->
+<section class="covers" id="covers">
+  <div class="blanket" aria-hidden="true"></div>
+  <div class="room">
+    <figure class="fort"><img class="poster" src="img/p_covers.webp" width="1024" height="576" alt="" loading="lazy"><video muted loop playsinline preload="none" width="1280" height="720" src="media/covers.mp4" data-clip="covers" aria-label="Act two: a run through The Heart, along a golden cord, under a red quilt"></video><figcaption>The Heart</figcaption></figure>
+    <img class="lamp" src="img/lamp.webp" width="367" height="620" alt="" loading="lazy">
+    <h2 class="word"><img src="img/w_under.webp" srcset="img/s/w_under.webp 706w, img/w_under.webp 1386w" sizes="(max-aspect-ratio: 1/1) 60vw, 40vw" width="1386" height="313" alt="Under" loading="lazy"><span class="last"><img src="img/w_the_covers.webp" srcset="img/s/w_the_covers.webp 1253w, img/w_the_covers.webp 2462w" sizes="(max-aspect-ratio: 1/1) 88vw, 60vw" width="2462" height="313" alt="the covers" loading="lazy"><span class="oi" aria-hidden="true"><i></i><b></b></span></span></h2>
+  </div>
+  <div class="floor skin"><p class="tell">Act two. Blanket forts, lamplight, and a breakfast table to climb. Nobody knows what time it is.</p></div>
+</section>
+
+<!-- The next morning. From here on the page is a house of cloth: a room, a floor, a room, a floor -->
+<section class="morning" id="morning">
+  <div class="room still-asleep">
+    <h2 class="word"><img src="img/w_five_more.webp" srcset="img/s/w_five_more.webp 1087w, img/w_five_more.webp 2135w" sizes="(max-aspect-ratio: 1/1) 88vw, 60vw" width="2135" height="313" alt="Five more" loading="lazy"><span class="last"><img src="img/w_minutes.webp" srcset="img/s/w_minutes.webp 917w, img/w_minutes.webp 1802w" sizes="(max-aspect-ratio: 1/1) 80vw, 50vw" width="1802" height="315" alt="minutes" loading="lazy"><span class="oi" aria-hidden="true"><i></i><b></b></span></span></h2>
+  </div>
+  <div class="floor gold"><p class="tell">Three acts, fifteen courses, two to three hours. It saves by itself, and it earns while you are away.</p></div>
+
+  <!-- the washing line: everything that hangs on it opens to the whole window -->
+  <div class="room yardline">
+    <ul class="line" aria-label="Pictures from the game">
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_03.webp"><img class="shot" src="img/shot_03.webp" srcset="img/s/shot_03.webp 720w, img/shot_03.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Knee: a mattress on two floors, with springs, and a flag that says Not under the pillow" loading="lazy"></a><figcaption>The Knee. <span>Not under the pillow.</span></figcaption></figure></li>
+      <li><figure class="film"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a class="print" href="media/wake.mp4" aria-label="Dusk to gold, a film"><img class="poster" src="img/p_wake.webp" width="1024" height="576" alt="" loading="lazy"><video muted loop playsinline preload="none" width="1024" height="576" src="media/wake.mp4" data-clip="wake" aria-label="The land wakes where somebody has run: blue cloth turns to gold"></video></a><figcaption>Dusk to gold. <span>The same hill, later.</span></figcaption></figure></li>
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_06.webp"><img class="shot" src="img/shot_06.webp" srcset="img/s/shot_06.webp 720w, img/shot_06.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Heart: warm skin, a red quilt above it, and green cords that lead somewhere" loading="lazy"></a><figcaption>The Heart. <span>It is busy.</span></figcaption></figure></li>
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_08.webp"><img class="shot" src="img/shot_08.webp" srcset="img/s/shot_08.webp 720w, img/shot_08.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Nose: breath that blows up and down, and five stools with very long prices" loading="lazy"></a><figcaption>The Nose. <span>Breathe in time.</span></figcaption></figure></li>
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_01.webp"><img class="shot" src="img/shot_01.webp" srcset="img/s/shot_01.webp 720w, img/shot_01.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Little Toe, the first course: Oi runs, and fourteen Reflexes do the same run again" loading="lazy"></a><figcaption>The Little Toe. <span>You live here.</span></figcaption></figure></li>
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_02.webp"><img class="shot" src="img/shot_02.webp" srcset="img/s/shot_02.webp 720w, img/shot_02.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Shin: lace ledges, clotheslines, and a flag that says Line dry only" loading="lazy"></a><figcaption>The Shin. <span>Line dry only.</span></figcaption></figure></li>
+      <li class="sock" aria-hidden="true"><img src="img/sock_a.webp" width="126" height="226" alt="" loading="lazy"></li>
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_04.webp"><img class="shot" src="img/shot_04.webp" srcset="img/s/shot_04.webp 720w, img/shot_04.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Belly: pillows above a bed of pins, and a flag that says May contain supper" loading="lazy"></a><figcaption>The Belly. <span>May contain supper.</span></figcaption></figure></li>
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_05.webp"><img class="shot" src="img/shot_05.webp" srcset="img/s/shot_05.webp 720w, img/shot_05.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Hand: the land is gold by now, and the pins lie under lace" loading="lazy"></a><figcaption>The Hand. <span>Do not hold.</span></figcaption></figure></li>
+      <li class="sock" aria-hidden="true"><img src="img/sock_b.webp" width="127" height="226" alt="" loading="lazy"></li>
+      <li><figure class="sheet"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><img class="peg" src="img/peg.webp" width="55" height="130" alt="" loading="lazy"><a href="media/shot_07.webp"><img class="shot" src="img/shot_07.webp" srcset="img/s/shot_07.webp 720w, img/shot_07.webp 1280w" sizes="(max-aspect-ratio: 1/1) 84vw, 46vw" width="1280" height="933" alt="The Ribs: steps, springs and pins under a yellow quilt" loading="lazy"></a><figcaption>The Ribs. <span>Mind the Ribs.</span></figcaption></figure></li>
+    </ul>
+    <div class="sewing" aria-hidden="true"><img src="img/spool_c.webp" width="191" height="250" alt="" loading="lazy"><img src="img/tomato.webp" width="278" height="211" alt="" loading="lazy"><img src="img/scissors.webp" width="238" height="460" alt="" loading="lazy"><img src="img/thimble.webp" width="144" height="170" alt="" loading="lazy"><img src="img/spool_a.webp" width="197" height="250" alt="" loading="lazy"></div>
+    <h2 class="word"><img src="img/w_hung_out.webp" srcset="img/s/w_hung_out.webp 1067w, img/w_hung_out.webp 2095w" sizes="(max-aspect-ratio: 1/1) 88vw, 60vw" width="2095" height="313" alt="Hung out" loading="lazy"><span class="last"><img src="img/w_to_dry.webp" srcset="img/s/w_to_dry.webp 748w, img/w_to_dry.webp 1469w" sizes="(max-aspect-ratio: 1/1) 70vw, 40vw" width="1469" height="313" alt="to dry" loading="lazy"><span class="oi" aria-hidden="true"><i></i><b></b></span></span></h2>
+  </div>
+  <div class="floor gold"><p class="tell">Everything you see is cloth: quilts, felt, thread, zips, buttons, pins. Everything you hear was synthesised for it.</p></div>
+
+  <!-- what the game is, on one long care label -->
+  <div class="room about">
+    <article class="leaflet" id="about" aria-labelledby="print">
+      <header class="leaf intro">
+        <h2 class="word" id="print"><img src="img/w_the_small.webp" srcset="img/s/w_the_small.webp 1118w, img/w_the_small.webp 2195w" sizes="(max-aspect-ratio: 1/1) 80vw, 46vw" width="2195" height="315" alt="The small" loading="lazy"><img src="img/w_print.webp" srcset="img/s/w_print.webp 613w, img/w_print.webp 1204w" sizes="(max-aspect-ratio: 1/1) 50vw, 26vw" width="1204" height="313" alt="print" loading="lazy"></h2>
+        <div class="kind">
+          <h3>Half of it is running and jumping. The other half is a number.</h3>
+          <p>The number goes up because you run. Later it goes up without you. You spend it on running better, and then it goes up faster. That is all there is to an incremental platformer.</p>
+        </div>
+        <img class="climb" src="img/climb.webp" width="1240" height="147" alt="The number goes up: 1, then 790, 12 million, 1.7 trillion, 510 quadrillion" loading="lazy">
+        <figure class="scene"><img src="img/round.webp" srcset="img/s/round.webp 720w, img/round.webp 1396w" sizes="(max-aspect-ratio: 1/1) 84vw, 48vw" width="1396" height="692" alt="The Little Toe: Oi runs past the start, golden Reflexes are all over the course, the goal pays plus one and plus one, and beside the start stands a stool that costs 790" loading="lazy"><b class="mark" style="--x: 56.2%; --y: 61%; --at: 0 -50%" aria-hidden="true">1</b><b class="mark" style="--x: 30%; --y: 20%; --at: -100% -50%" aria-hidden="true">2</b><b class="mark" style="--x: 7.2%; --y: 70%; --at: -50% -100%" aria-hidden="true">3</b><b class="mark" style="--x: 67.8%; --y: 18%; --at: -50% 0" aria-hidden="true">4</b></figure>
+        <div class="round">
+          <h3>One round takes 3 to 20 seconds</h3>
+          <ol>
+            <li><b>Run a course.</b> From the ribbons to the hoop.</li>
+            <li><b>Get paid.</b> In tingles.</li>
+            <li><b>Jump onto a stool</b> and spend them. Stay on it to go on buying.</li>
+            <li><b>Run again.</b> Beat your best, and everybody who ever learned it runs the better way at once.</li>
+          </ol>
+        </div>
+      </header>
+
+      <section class="leaf">
+        <h3>The stools sell more of you</h3>
+        <ul class="goods">
+          <li style="--i: 0"><i></i><b>Reflex</b><span>One more of you on this course, for ever.</span></li>
+          <li style="--i: 1"><i></i><b>Firmer Step</b><span>Every finish pays more.</span></li>
+          <li style="--i: 2"><i></i><b>Deeper Groove</b><span>Every Reflex brings more.</span></li>
+          <li style="--i: 3"><i></i><b>Quick Ones</b><span>Some of them run at double speed.</span></li>
+          <li style="--i: 4"><i></i><b>Loud Ones</b><span>Some of them shout, and pay ten times.</span></li>
+          <li style="--i: 5"><i></i><b>Deep Breath</b><span>Everything, everywhere, pays more.</span></li>
+          <li style="--i: 6"><i></i><b>Shudder</b><span>All the old courses pay like the newest one.</span></li>
+          <li style="--i: 7"><i></i><b>A new move</b><span>The dearest. It opens the next part of the body, too.</span></li>
+        </ul>
+      </section>
+
+      <section class="leaf sizes">
+        <h3>The giant notices</h3>
+        <p>Where you run, the cloth turns from blue to gold. Whenever the number reaches a new size, the giant does something about it. The ground stays changed after that, and old courses get quicker ways.</p>
+        <ol class="tape">
+          <li><b>100</b> Itch</li>
+          <li><b>1 K</b> Twitch</li>
+          <li><b>1 M</b> Fidget</li>
+          <li><b>1 B</b> Stir</li>
+          <li><b>1 T</b> Stretch</li>
+          <li><b>1 Qa</b> Yawn</li>
+          <li><b>1 Qi</b> Groan</li>
+          <li><b>1 Sx</b> Roll</li>
+        </ol>
+      </section>
+
+      <section class="leaf places">
+        <h3>Fifteen courses, three acts, two to three hours</h3>
+        <div class="act dusk"><h4>The Hills Are Snoring</h4><ul><li>The Little Toe</li><li>The Shin</li><li>The Knee</li><li>The Belly</li><li>The Hand</li></ul><p>Outside, at dusk. It does not stay dusk.</p></div>
+        <div class="act lamplight"><h4>Under the Covers</h4><ul><li>The Spine</li><li>The Heart</li><li>The Ribs</li><li>The Nose</li><li>The Eyelid</li></ul><p>Lamplight. Left is right, and the crowds have nodded off: somebody has to wake them. There is a huge button called Snooze. Start again, and everything pays far more. Breakfast is in a dream. You climb it.</p></div>
+        <div class="act untold"><h4>Act three</h4><p>Five more courses. We would rather not say.</p></div>
+      </section>
+
+      <div class="leaf pair">
+        <section class="hands">
+          <h3>Where to put your hands</h3>
+          <table role="table">
+            <thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Keyboard</th><th scope="col" role="columnheader">Controller</th></tr></thead>
+            <tbody role="rowgroup">
+              <tr role="row"><th scope="row" role="rowheader">Run</th><td role="cell"><kbd>A</kbd> <kbd>D</kbd> <span>or <kbd><i aria-hidden="true">←</i><span class="unseen">left arrow</span></kbd> <kbd><i aria-hidden="true">→</i><span class="unseen">right arrow</span></kbd></span></td><td role="cell"><img src="img/pad_run.webp" width="160" height="96" alt="left stick" loading="lazy"></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Jump</th><td role="cell"><kbd>Space</kbd></td><td role="cell"><img src="img/pad_a.webp" width="96" height="96" alt="A" loading="lazy"></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Underline</th><td role="cell"><kbd>Space</kbd> again, <span>in the air</span></td><td role="cell"><img src="img/pad_a.webp" width="96" height="96" alt="A" loading="lazy"> again, <span>in the air</span></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Italic</th><td role="cell"><kbd>Shift</kbd></td><td role="cell"><img src="img/pad_x.webp" width="96" height="96" alt="X" loading="lazy"></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Bold</th><td role="cell"><kbd>C</kbd> <span>in the air</span></td><td role="cell"><img src="img/pad_b.webp" width="96" height="96" alt="B" loading="lazy"> <span>in the air</span></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Second Thought</th><td role="cell"><kbd>V</kbd></td><td role="cell"><img src="img/pad_y.webp" width="96" height="96" alt="Y" loading="lazy"></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Start again</th><td role="cell"><kbd>R</kbd></td><td role="cell"><img src="img/pad_view.webp" width="96" height="96" alt="View" loading="lazy"></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Spend everything</th><td role="cell"><kbd>E</kbd></td><td role="cell"><img src="img/pad_down.webp" width="96" height="96" alt="D-pad down" loading="lazy"> <span>at the stools</span></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Map</th><td role="cell"><kbd>M</kbd></td><td role="cell"><img src="img/pad_ls.webp" width="96" height="96" alt="press the left stick" loading="lazy"></td></tr>
+              <tr role="row"><th scope="row" role="rowheader">Pause</th><td role="cell"><kbd>Esc</kbd></td><td role="cell"><img src="img/pad_menu.webp" width="96" height="97" alt="Menu" loading="lazy"></td></tr>
+            </tbody>
+          </table>
+          <p>On a phone there are buttons for both thumbs, as large as you like, and the other way round for the left-handed. A mouse can buy things. Every key and every button can be changed.</p>
+        </section>
+        <div>
+          <section class="stuck">
+            <img src="img/guide.webp" width="640" height="207" alt="" loading="lazy">
+            <h3>Nobody gets stuck</h3>
+            <p>Falling costs half a second and puts you back on the last firm ground. After a few tries a question mark comes by that knows the way. It runs ahead and leaves a thread to follow. It also comes when called: Pause, then “Show me the way”.</p>
+          </section>
+          <section>
+            <h3>Make yourself comfortable</h3>
+            <p>There are settings for kinder jumps, larger writing, less shaking, fewer flashes and less vibration. Music and sound effects have theirs, too, and in the downloads so have resolution and frame rate.</p>
+          </section>
+          <section>
+            <h3>It costs nothing</h3>
+            <p>No ads, no purchases, no accounts, no tracking. It saves by itself, and the crowd runs on while the game is closed.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="leaf made">
+        <h3>Sewn by programs, tested by a robot</h3>
+        <p>The cloth was sewn and lit in Blender, by programs. No sound was recorded: snoring, heartbeat, music box, all of it is calculated. The engine is Unity 7, which is still a beta.</p>
+        <p>A solver has tried every way through every course. <span class="one">Made-up</span> players, from careful to very good, set the pace. After every larger change a robot plays the whole game, in about a minute.</p>
+        <p>Made by nearbycoder, with a great deal of help from Claude. <a href="https://github.com/nearbycoder/the-hills-are-snoring">The source, the tools</a> and <a href="https://github.com/nearbycoder/the-hills-are-snoring/tree/main/docs">six papers</a> are on GitHub. The one about design gives the whole story away. It says so at the top.</p>
+      </section>
+    </article>
+  </div>
+
+  <!-- the downloads. main.js moves the visitor's own system to the front; without it, all of them stand in a row -->
+  <section class="take" aria-labelledby="download">
+    <div class="room shop">
+      <h2 class="word" id="download"><span class="first"><img src="img/w_help.webp" srcset="img/s/w_help.webp 518w, img/w_help.webp 1017w" sizes="(max-aspect-ratio: 1/1) 50vw, 30vw" width="1017" height="312" alt="Help" loading="lazy"><img class="bf" src="img/jam.webp" width="236" height="300" alt="" loading="lazy"><img class="bf" src="img/egg.webp" width="201" height="288" alt="" loading="lazy"><img class="bf" src="img/cup.webp" width="137" height="107" alt="" loading="lazy"></span><span class="last"><img src="img/w_yourself.webp" srcset="img/s/w_yourself.webp 1058w, img/w_yourself.webp 2079w" sizes="(max-aspect-ratio: 1/1) 88vw, 50vw" width="2079" height="313" alt="yourself" loading="lazy"><span class="oi" aria-hidden="true"><i></i><b></b></span></span></h2>
+      <div class="ledge"><p class="tell">The same game, without a browser. Free as well.</p></div>
+      <div class="feast" aria-hidden="true"><img src="img/toaster.webp" width="423" height="340" alt="" loading="lazy"><img src="img/milk.webp" width="170" height="360" alt="" loading="lazy"><img src="img/teapot.webp" width="498" height="340" alt="" loading="lazy"><img src="img/pancakes.webp" width="500" height="250" alt="" loading="lazy"></div>
+      <ul class="table">
+        <li class="system" data-system="web"><a class="seat linen" href="play/"><i class="pose"><img src="img/seat_linen.webp" width="520" height="672" alt="" loading="lazy"></i><span>Browser</span><b class="price" aria-hidden="true">free</b></a></li>
+        <li class="system" data-system="windows"><a class="seat denim" href="https://github.com/nearbycoder/the-hills-are-snoring/releases/latest/download/The-Hills-Are-Snoring-Windows.zip"><i class="pose"><img src="img/seat_denim.webp" width="520" height="672" alt="" loading="lazy"></i><span>Windows</span><b class="price" aria-hidden="true">also free</b></a></li>
+        <li class="system" data-system="mac"><a class="seat plum" href="https://github.com/nearbycoder/the-hills-are-snoring/releases/latest/download/The-Hills-Are-Snoring-macOS.zip"><i class="pose"><img src="img/seat_plum.webp" width="520" height="672" alt="" loading="lazy"></i><span>macOS</span><b class="price" aria-hidden="true">also free</b></a></li>
+        <li class="system" data-system="linux"><a class="seat brick" href="https://github.com/nearbycoder/the-hills-are-snoring/releases/latest/download/The-Hills-Are-Snoring-Linux.tar.gz"><i class="pose"><img src="img/seat_brick.webp" width="520" height="672" alt="" loading="lazy"></i><span>Linux</span><b class="price" aria-hidden="true">also free</b></a></li>
+        <li class="system" data-system="android"><a class="seat green" href="https://github.com/nearbycoder/the-hills-are-snoring/releases/latest/download/The-Hills-Are-Snoring-Android.apk"><i class="pose"><img src="img/seat_green.webp" width="520" height="672" alt="" loading="lazy"></i><span>Android</span><b class="price" aria-hidden="true">also free</b></a></li>
+        <li class="system" data-system="ios"><a class="seat rose" href="#iphone" data-jump><i class="pose"><img src="img/seat_rose.webp" width="520" height="672" alt="" loading="lazy"></i><span>iPhone, iPad</span><b class="price" aria-hidden="true">also free</b></a></li>
+      </ul>
+    </div>
+    <div class="floor cloth">
+      <section class="care">
+        <h3>Care instructions</h3>
+        <dl>
+          <div data-system="web"><dt>Browser</dt> <dd>Nothing to install. <a href="play/">Play here.</a></dd></div>
+          <div data-system="windows"><dt>Windows</dt> <dd>10 or newer, <span class="one">64-bit,</span> <span class="one">about 140 MB.</span> Windows will say that it does not know this game: click “More info”, then “Run anyway”.</dd></div>
+          <div data-system="mac"><dt>macOS</dt> <dd>12 or newer, Apple silicon, <span class="one">about 140 MB.</span> macOS will refuse the first time: go to System Settings, Privacy &amp; Security, and click “Open Anyway”.</dd></div>
+          <div data-system="linux"><dt>Linux</dt> <dd><span class="one">x86-64,</span> <span class="one">about 140 MB.</span> Unpack it and run it.</dd></div>
+          <div data-system="android"><dt>Android</dt> <dd>8 or newer, <span class="one">about 120 MB.</span> An APK to install by hand; the phone will ask whether you mean it.</dd></div>
+          <div data-system="ios" id="iphone"><dt>iPhone, iPad</dt> <dd>Apple allows no free downloads outside the App Store, so <a href="play/">play it in the browser</a>. Share, then “Add to Home Screen”, makes it a full-screen app. For people who build apps: <a href="https://github.com/nearbycoder/the-hills-are-snoring/releases/latest/download/The-Hills-Are-Snoring-iOS-unsigned.ipa">unsigned IPA</a>, <a href="https://github.com/nearbycoder/the-hills-are-snoring/releases/latest/download/The-Hills-Are-Snoring-iOS-Simulator.zip">simulator build</a>.</dd></div>
+        </dl>
+      </section>
+    </div>
+  </section>
+
+  <!-- back at the little toe -->
+  <div class="room goodbye">
+    <i class="feet" aria-hidden="true"><b>The Little Toe</b></i>
+    <h2 class="word"><img src="img/w_off_you.webp" srcset="img/s/w_off_you.webp 867w, img/w_off_you.webp 1702w" sizes="(max-aspect-ratio: 1/1) 80vw, 40vw" width="1702" height="313" alt="Off you" loading="lazy"><span class="last"><img src="img/w_go.webp" srcset="img/s/w_go.webp 304w, img/w_go.webp 598w" sizes="(max-aspect-ratio: 1/1) 30vw, 14vw" width="598" height="313" alt="go" loading="lazy"><span class="oi" aria-hidden="true"><i></i><b></b></span></span></h2>
+    <a class="seat play" href="play/"><span>Play</span><b class="tag">free</b></a>
+    <a class="nap" href="#top" data-jump>five more minutes</a>
+  </div>
+  <footer class="floor gold ground">
+    <p class="tell tally" hidden>This page has paid you <b>0</b> tingles. <br>They are not valid anywhere.</p>
+    <div class="care last-words">
+      <h3>Do not wake.</h3>
+      <p class="wash"><span>100 % cloth. <span>Wash at your own risk.</span></span> <svg viewBox="0 0 336 48" width="336" height="48" aria-hidden="true"><path d="M5 15l6 25h26l6-25M5 15c4 4 8 4 12 0s9-4 13 0 9 4 13 0M19 10l2-5M25 9V3M31 10l2-5"/><path d="M72 6l19 34H53zM55 8l34 32M89 8L55 40"/><path d="M102 37h37l-4-17h-18c-8 0-13 6-15 17zM113 20l2-7h18M103 8l34 32M137 8l-34 32"/><path d="M151 6h35v35h-35zM159 23.5h19"/><path d="M199 6h35v35h-35zM199 18l12-12M199 30L223 6"/><path d="M247 6h35v35h-35zM254 23.5a10.5 10.5 0 1 0 21 0a10.5 10.5 0 1 0-21 0M248 7l33 33M281 7l-33 33"/><path d="M295 6h35v35h-35zM305 15.5h15l-15 16h15"/></svg></p>
+      <p>For people who write about games: <a href="media/press.zip" download>logo, pictures, facts</a>, <span class="one">22 MB.</span> <a class="hold" href="?still">This page can hold still, too.</a></p>
+      <p><i class="bow" aria-hidden="true"></i>This kind of game was inspired by <i>IGTAP</i> by <span>Pepper Tango Games.</span> Oi&nbsp;bows.</p>
+      <p>Made by nearbycoder. <a href="https://github.com/nearbycoder/the-hills-are-snoring">The source and the tools</a> are on GitHub. Lettering: <a href="fonts/OFL-baloo2.txt">Baloo&nbsp;2</a> and <a href="fonts/OFL-nunito.txt">Nunito</a>, under the SIL Open Font License.</p>
+      <p>No sheep were counted twice.</p>
+    </div>
+  </footer>
+</section>
+
+</main>
+<script src="main.js" defer></script>
+</body>
+</html>

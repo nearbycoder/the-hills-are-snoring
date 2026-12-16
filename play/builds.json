@@ -1,0 +1,42 @@
+{
+ "version": "1.0.1",
+ "audio": "audio-273d658df5/",
+ "builds": {
+  "desktop": {
+   "data": [
+    "desktop/data-ef8be29091.gz",
+    23588778
+   ],
+   "framework": [
+    "desktop/framework-49aaaf6aa6.gz",
+    80506
+   ],
+   "code": [
+    "desktop/code-597122aec5.gz",
+    9158397
+   ],
+   "loader": [
+    "desktop/loader-91e98923c7.js",
+    20258
+   ]
+  },
+  "phone": {
+   "data": [
+    "phone/data-e5c7e17c1a.gz",
+    23508479
+   ],
+   "framework": [
+    "phone/framework-1b90051767.gz",
+    80506
+   ],
+   "code": [
+    "phone/code-aa96f0ca41.gz",
+    9163217
+   ],
+   "loader": [
+    "phone/loader-aeca33f29e.js",
+    20258
+   ]
+  }
+ }
+}
