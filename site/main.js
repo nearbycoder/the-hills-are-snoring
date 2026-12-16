@@ -18,16 +18,14 @@
 
   /* -------------------------------------------------------------------------------------------------------- pictures
  */
-  // (the same rule as in style.css, so that nothing is fetched in two sizes)
-  const from_ = matchMedia(
-    '(max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx)'
-  ).matches
-    ? 'img/s/'
-    : 'img/';
+  // (the same rules as in style.css, so that nothing is fetched in two sizes)
+  const phone = matchMedia('(max-width: 719px), (max-height: 520px)').matches,
+    coarse = matchMedia('(max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx)').matches,
+    from_ = phone || coarse ? 'img/s/' : 'img/';
   // (a server stumbles now and then: what did not arrive is asked for again, a little later)
   const delay = ms => new Promise(ok => setTimeout(ok, ms));
   async function picture(url) {
-    // (Safari keeps what the style sheet loads and what fetch() loads apart: the land would travel twice)
+    // (Safari does not share what fetch() has brought with the style sheet: there the land would travel twice)
     if (location.protocol !== 'file:' && self.createImageBitmap && !/^Apple/.test(navigator.vendor))
       for (const ms of [500, 2000]) {
         const r = await fetch(url).catch(() => null);
@@ -45,10 +43,14 @@
     for (const ms of [500, 2000, 0]) {
       const i = new Image();
       i.src = url;
-      if (await i.decode().then(() => 1, () => 0)) return i;
-      await delay(ms);
+      try {
+        await i.decode();
+        return i;
+      } catch (e) {
+        if (!ms) throw e;
+        await delay(ms);
+      }
     }
-    throw new Error(url);
   }
   const retry = async i => {
     if (i.retried || i.tagName !== 'IMG') return;
@@ -1009,11 +1011,13 @@
     };
   }
 
-  // the washing line can be pulled, and what hangs on it swings
+  // the washing line runs along with the page, as the land has done, until somebody takes it into their own hands: it can
+  // be pulled, and what hangs on it swings
   const line = $('.line'),
     hung = $$('figure', line);
   let pull = null,
     pulled = false,
+    held = false,
     sway = 0,
     swayV = 0,
     was = 0;
@@ -1022,15 +1026,10 @@
     if (e.pointerType === 'mouse' && e.button === 0)
       pull = { x: e.clientX, from: line.scrollLeft, v: 0, at: e.clientX };
   });
+  for (const n of ['pointerdown', 'touchstart', 'focusin'])
+    line.addEventListener(n, () => (held = true), { passive: true });
+  line.addEventListener('wheel', e => (held ||= Math.abs(e.deltaX) > Math.abs(e.deltaY)), { passive: true });
   line.addEventListener('dragstart', e => e.preventDefault());
-  // the line runs along with the page, as the land did, until somebody pulls at it
-  let touched = false,
-    reach = 0;
-  for (const n of ['pointerdown', 'touchstart', 'focusin']) line.addEventListener(n, () => (touched = true), { passive: true });
-  line.addEventListener('wheel', e => (touched ||= Math.abs(e.deltaX) > 2), { passive: true });
-  const measure = () => (reach = (hung[2].offsetParent.offsetLeft - hung[0].offsetParent.offsetLeft) || hung[0].offsetWidth * 2.2);
-  addEventListener('load', measure);
-  addEventListener('resize', measure);
   addEventListener('pointermove', e => {
     if (!pull) return;
     pull.v = pull.at - e.clientX;
@@ -1505,7 +1504,7 @@
   }
   document.addEventListener('click', async e => {
     const a = e.target.closest('a[href="play/"], a[data-jump]');
-    if (!a || !live || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!a || !live || e.defaultPrevented || !plain(e)) return;
     // (there: one can see it already)
     e.preventDefault();
     if (zip.shut) return;
@@ -1549,21 +1548,18 @@
     },
     rule0 = ruler('--g0'),
     rule1 = ruler('--g1');
-  // (big: the letters are large beside the pictures)
   function calm() {
-    // (whoever is reading stays in the same chapter)
-    const run = root.classList.contains('world') && scrollY - sets.top <= stops.at(-1).s1 + fall / 2,
-      mine = !root.classList.contains('world')
-        ? null
-        : scrollY < innerHeight / 4
-          ? null
-          : run
-            ? (stops.find(s => scrollY - sets.top <= s.s1) || stops.at(-1)).el
-            : document.elementFromPoint(innerWidth / 2, innerHeight / 2),
-      high = mine && !run ? mine.getBoundingClientRect().top : 0;
+    // (if the land has to stop while somebody is on their way, they stay in the chapter in which they are)
+    const under = root.classList.contains('world') && scrollY > innerHeight / 4,
+      run = under && scrollY < sets.top + last.s1 + fall / 2,
+      at = run
+        ? stops.find(s => scrollY - sets.top <= s.s1 || s === last).el
+        : under && document.elementFromPoint(innerWidth / 2, innerHeight / 2),
+      high = at && at.getBoundingClientRect().top;
     live = false;
     self.awake = true;
     root.className = 'calm';
+    // (big: the letters are large beside the pictures)
     const large = () =>
       root.classList.toggle(
         'big',
@@ -1581,7 +1577,10 @@
     const body = $('[data-stop=body]');
     $('.unseen', body).after($('.names'));
     body.append($('.inches'));
+    $('[data-stop=hills]').prepend($('.here'));
     $('.pennant em').textContent = '40 Reflexes';
+    $('.hint').hidden = true;
+    for (const e of [track, stage, $('.here')]) e.removeAttribute('style');
     for (const e of $$(
       '.oi, .copy, .doors, .yard, .more, .title, .stop, .word, .line figure, .mumble, .cord, .names li, .names span, .inches, .inches i'
     ))
@@ -1589,23 +1588,39 @@
     hem();
     document.fonts?.ready.then(hem);
     addEventListener('resize', hem);
-    const here = $('.here');
-    if (here) {
-      $('[data-stop=hills]').prepend(here);
-      here.style.top = '';
-    }
-    $('.hint').hidden = true;
-    // (Play stays within reach between its stool and the downloads)
-    const reach = () =>
-      $('.swing').classList.toggle(
-        'on',
-        $('.doors').getBoundingClientRect().bottom < 0 && $('.shop').getBoundingClientRect().top > innerHeight / 2
-      );
-    $('.swing').classList.add('half');
-    addEventListener('scroll', reach, { passive: true });
-    reach();
-    if (run && mine) mine.scrollIntoView({ block: 'center', behavior: 'instant' });
-    else if (mine) scrollBy({ top: mine.getBoundingClientRect().top - high, behavior: 'instant' });
+    // (Play stays within reach here, too: it is there when somebody stops, unless it would lie on words or pictures. On
+    // pictures and on the small print it is there only if they have turned back)
+    const tag = $('.swing'),
+      words = $$('.word, .tell, .names, .care, figcaption').filter(e => !e.closest('.leaflet')),
+      pictures = $$('figure, .ledge, .leaflet').filter(e => !e.parentNode.closest('.leaflet'));
+    let y = 0,
+      back = false,
+      rest;
+    const free = () => {
+        const beneath = e => {
+            const r = e.getBoundingClientRect();
+            return r.bottom > 0 && r.top < tag.offsetHeight * 1.6 && r.right > tag.offsetLeft - 6;
+          },
+          near = $('.doors').getBoundingClientRect().bottom > 0 || $('.shop').getBoundingClientRect().top < innerHeight / 2;
+        return !(near || words.some(beneath) || (!back && pictures.some(beneath)));
+      },
+      stopped = () => tag.classList.toggle('on', free());
+    tag.classList.remove('on', 'up');
+    addEventListener(
+      'scroll',
+      () => {
+        if (Math.abs(scrollY - y) > 6) {
+          back = scrollY < y;
+          y = scrollY;
+        }
+        if (!free()) tag.classList.remove('on');
+        clearTimeout(rest);
+        rest = setTimeout(stopped, 250);
+      },
+      { passive: true }
+    );
+    if (run) at.scrollIntoView({ block: 'center', behavior: 'instant' });
+    else if (at) scrollBy({ top: at.getBoundingClientRect().top - high, behavior: 'instant' });
   }
   if (!world) return calm();
   const lin = h =>
@@ -1687,8 +1702,8 @@
     })),
     stop = Object.fromEntries(stops.map(s => [s.kind, s])),
     first = stops[0],
-    here = track.appendChild($('.here') || document.createElement('i')),
-    last = stops.at(-1);
+    last = stops.at(-1),
+    here = track.appendChild($('.here'));
   // the measuring tape, the names of the places and the pennant are there at more than one stop
   const inches = stage.appendChild($('.inches')),
     names = $$('.names li').map(el => {
@@ -1728,7 +1743,10 @@
     holes = [],
     rooms = [],
     pets = [];
-  const sharp = () => world.size(W, H, Math.min(2, devicePixelRatio || 1, Math.sqrt(5.4e6 / (W * H))) * fine);
+  const sharp = () => {
+    world.size(W, H, Math.min(2, devicePixelRatio || 1, Math.sqrt(5.4e6 / (W * H))) * fine);
+    S.rest = -1;
+  };
 
   /* Everything that is measured is measured here, and only when the window has changed: the course is built to fit the
      window. */
@@ -1825,7 +1843,7 @@
         s.s0 = keys.at(-1)[0];
         for (const u of tall ? [0.36] : [0.3, 0.64]) path.run(x + L * u - hop / 2).leap(x + L * u + hop / 2, 0, 1);
         path.run(x + L - 0.8).mark(s.kind);
-        go(VH * 0.96, x, path.now(), sink);
+        go(VH * 0.93, x, path.now(), sink);
         s.s1 = keys.at(-1)[0];
         s.cam2 = cam = x;
         next = x + L + 0.8;
@@ -1840,14 +1858,17 @@
             : 0,
         m = Math.max(tall ? 0.5 : film ? 0.7 : s.kind === 'again' ? 4.9 : 1.1, (L - hw - 1.24 - side) / 2),
         lead = { line: 1.6, lean: 0.6, bold: tall ? 1.4 : 3.4 }[s.kind] || 0;
-      s.x = Math.max(next + lead, clear + m);
+      s.el.style.setProperty('--in', m);
+      // (in a tall window the label and the film begin further to the left than the word. They must not look in before
+      // it is their turn)
+      const hang = tall ? Math.max(0, -s.tell.offsetLeft, -(s.fig?.offsetLeft || 0)) / T : 0;
+      s.x = Math.max(next + lead + hang, clear + m);
       s.w = hw + 0.66;
       s.a = s.x + s.w;
       s.cam = s.x - m;
       s.end = s.a + side + 4;
       clear = side ? s.a + side + 0.9 : -99;
       s.el.style.setProperty('--w', s.w);
-      s.el.style.setProperty('--in', m);
       // (the film is hung from the upper edge of the window)
       const a = s.a,
         far = s.cam - cam,
@@ -1877,15 +1898,18 @@
           .mark(s.kind);
         go(travel(far), s.cam, path.now());
       } else if (s.kind === 'bold') {
-        const x = s.x - 1.15;
+        // (in a low window not as high: the crowd would bounce through the number)
+        const x = s.x - 1.15,
+          up = tall ? 5.6 : Math.min(6.2, G1 / T - 2.97),
+          down = Math.min(3.4, up * 0.62);
         path
           .run(x - 1.9)
-          .leap(x, 3.4, 3.5)
+          .leap(x, down, down + 0.1)
           .stay(0.07, 0.9)
           .drop(0)
           .mark('slam')
           .stay(0.07, 0.62)
-          .leap(a, 0, tall ? 5.6 : 6.2, 1)
+          .leap(a, 0, up, 1)
           .mark(s.kind);
         go(travel(far), s.cam, path.now());
       } else if (s.kind === 'back') {
@@ -2047,12 +2071,27 @@
       n.high = high_1;
       n.threads = [poses[stops[i + 3]?.kind], poses.body].map(p => (p ? Math.max(16, p.w * T * n.up) : 0));
     }
+    // (in a small window some of them would lie on one another: then the upper one gets a longer thread)
+    if (!tall && !sets.sum.corner) {
+      const b = poses.body,
+        signs = names.map(n => {
+          const x = clamp((b.x + n.x * b.w) * T + n.side * n.half, n.half, W - n.half);
+          return { n, a: x - n.half, z: x + n.half, low: n.y * b.w * T - n.threads[1] };
+        });
+      signs.sort((p, q) => q.low - p.low);
+      for (const [i, s] of signs.entries())
+        for (const o of signs.slice(0, i))
+          if (s.a < o.z && s.z > o.a && s.low > o.low - high_1 - 3 && s.low - high_1 < o.low + 3) {
+            s.n.threads[1] += s.low - (o.low - high_1 - 3);
+            s.low = o.low - high_1 - 3;
+          }
+    }
     for (const s of stops) s.low = tall && s.hoop ? G1 + s.hoop.offsetTop + s.hoop.offsetHeight - 14 : 0;
-    // ITALIC hangs on two cords, and these on two safety pins in the sky: below the number, and below the hoop where that is above the word
+    // the word that hangs does so from the sky: on two pins, below the number, or below the hoop and the name of the place
     {
-      const l = stops.find(s => s.kind === 'lean'),
-        word = l.hoop.parentNode.querySelector('.word');
-      word.style.setProperty('--cord', (G1 - T * 1.02 - word.offsetHeight - (tall ? l.low + high_1 + T * 1.1 : sets.sum.line + T * 0.55)).toFixed(0) + 'px');
+      const { lean } = stop,
+        room = G1 - T * 1.02 - lean.word.offsetHeight - (tall ? lean.low + high_1 + T * 0.55 : sets.sum.line);
+      lean.word.style.setProperty('--cord', Math.max(T * 0.8, room - T * 0.55).toFixed(0) + 'px');
     }
     sets.poses = [[0, 0, g], ...stops.map(s => [s.cam, s.cam2, poses[s.kind]])];
     path.run(path.x + L);
@@ -2080,13 +2119,20 @@
       [stop.body.s1, 21]
     ];
     sets.inch = inches.offsetHeight * parseFloat(getComputedStyle(inches).getPropertyValue('--dec'));
-    for (const s of stops)
+    // (the tape comes where there is room for it below the label. The blossom on it, in the middle of the window, may
+    // touch the seam of the label, but no letter)
+    for (const s of stops) {
+      const inch = inches.offsetHeight,
+        ground = s === stop.run ? VH : mix(G0, G1, s.sink),
+        end = (s.x - s.cam) * T + s.tell.offsetLeft + s.tell.offsetWidth;
       s.room =
-        s.tell.offsetTop + s.tell.offsetHeight <
-        VH - (s === stop.run ? VH : mix(G0, G1, s.sink)) - inches.offsetHeight - 4;
+        VH - ground - inch - s.tell.offsetTop - s.tell.offsetHeight >
+        (end > W / 2 - inch * 0.42 ? Math.max(4, inch * 0.4 - 12) : 4);
+    }
     // the quilt is pulled over the stage, and the stage waits until it is covered
-    const sag = x => (x < 2 ? 5.9 : x < 8 ? mix(5.9, 9.6, (x - 2) / 6) : mix(9.6, 12.9, clamp((x - 8) / 8)));
-    sets.sag = sag(L / 2) + 0.6;
+    const sag = x => (x < 2 ? 5.9 : x < 8 ? mix(5.9, 9.6, (x - 2) / 6) : mix(9.6, 12.9, clamp((x - 8) / 8))),
+      wide = Math.max(1, L / 43.9);
+    sets.sag = sag(L / 2 / wide) * wide + 0.6;
     fall = VH + sets.sag * T;
     sets.end = sets.top + total + fall;
     here.style.top = mix(first.s0, first.s1, 0.5) + 'px';
@@ -2101,7 +2147,7 @@
         .filter(([x, y]) => away(x, y) > T * 0.55 && Math.hypot(x - m.x * T, y - G0 + m.y * T) > T * 1.3)
         .filter(([x, y], i, all) => !all.slice(0, i).some(b => Math.hypot(x - b[0], y - b[1]) < T * 1.3));
     }
-    // (the arrow only where it lies on nothing but cloth)
+    // (the arrow only where it lies on nothing but cloth, and the keys only where there is a keyboard, and room)
     {
       more.hidden = false;
       const a = $('.free'),
@@ -2111,9 +2157,8 @@
         more.offsetTop < top + 3 &&
         more.offsetLeft < left + a.offsetWidth + 6 &&
         more.offsetLeft + more.offsetWidth > left - 6;
-      const k = $('.hint');
-      k.hidden = !matchMedia('(hover: hover) and (pointer: fine)').matches;
-      k.hidden ||= W - T * 1.1 - k.offsetWidth < a.offsetLeft + a.offsetWidth + 6;
+      hint.hidden = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+      hint.hidden ||= W - T * 1.1 - hint.offsetWidth < left + a.offsetWidth + 6;
     }
     {
       let i = Math.round(path.marks.down / DT);
@@ -2170,14 +2215,27 @@
       sets.small =
         r.x + r.w - parseFloat(getComputedStyle(e).paddingRight) > tag.offsetLeft - 6 ? [r.y + T, r.y + r.h] : [0, 0];
     }
-    sets.over = stops
-      .filter(
-        s =>
-          s.fig &&
-          !(tall && s.hoop) &&
-          mix(G0, G1, s.sink) + s.fig.offsetTop - (s === stop.run ? T * 0.5 : 0) < sets.tag - 4
-      )
-      .map(s => [s.x * T + s.fig.offsetLeft - T * 0.8, s.x * T + s.fig.offsetLeft + s.fig.offsetWidth + T * 0.8]);
+    // (in the very lowest windows even a headline gets as high as that)
+    sets.over = stops.flatMap(s =>
+      [s.word, !(tall && s.hoop) && s.fig]
+        .filter(e => e && mix(G0, G1, s.sink) + e.offsetTop - (e === stop.run.fig ? T * 0.5 : 0) < sets.tag - 4)
+        .map(e => [s.x * T + e.offsetLeft - T * 0.8, s.x * T + e.offsetLeft + e.offsetWidth + T * 0.8])
+    );
+    // (Oi runs along in front of the words, but behind the bedsheet, the flag and the hoops: there is something to
+    // read on them)
+    const cover = (s, el, edge) => {
+      const a = s.x + el.offsetLeft / T;
+      return [a - edge, a + el.offsetWidth / T + edge];
+    };
+    sets.figures = tall
+      ? []
+      : [
+          cover(stop.again, $('.pennant'), 0.3),
+          ...stops
+            .filter(s => s.fig)
+            .map(s => cover(s, s.fig, 0.4 + (s === stop.run ? 0.75 : (s.fig.offsetWidth * 0.07) / T)))
+        ];
+    sets.pillow = mumble.el.offsetWidth / 2;
     const l = at(lamp.el);
     sets.lamp = [l.x + l.w * (tall ? 0.24 : 0.76), l.y + l.h * 0.16];
     // (where the sheep run, at breakfast)
@@ -2197,6 +2255,8 @@
     }
     goal();
     for (const f of hung) f.style.transform = '';
+    // (as far as the line runs by itself: two sheets)
+    sets.reach = hung[2].parentNode.offsetLeft - hung[0].parentNode.offsetLeft;
   }
 
   /* where the camera is, how far Oi should have run, how far the ground has risen */
@@ -2229,6 +2289,7 @@
       ey = 0;
     if (eyes) eyes.style.transformOrigin = '50% 34%';
     return {
+      el,
       hit(p) {
         v -= p;
       },
@@ -2264,7 +2325,7 @@
       woke: 0
     }),
     mouse = { x: 0, y: 0, on: false },
-    S = { raw: 0, y: 0, last: 0, still: 0, far: 0, front: 0, cam: 0, G: 0, best: 0 };
+    S = { raw: 0, y: 0, last: 0, still: 0, calm: 0, rest: 0, far: 0, front: 0, cam: 0, G: 0, best: 0 };
   addEventListener(
     'pointermove',
     e => {
@@ -2374,7 +2435,6 @@
   const rings = { k: 0, tall: null },
     ticket_ = { el: $('.tag', doors), a: 0, v: 0 },
     hint = $('.hint');
-  hint.hidden = !matchMedia('(hover: hover) and (pointer: fine)').matches;
   // "Do not wake." Whoever pokes the sleeper gets an answer, and it gets later every time. Anywhere else it is Oi who
   // jumps
   const poke = { el: $('.mumble').cloneNode(), k: 0, v: 0, left: 0, shake: 0, n: 0 },
@@ -2548,6 +2608,7 @@
     const sink = on ? (on.pose === 'flat' ? on.top[2] : on.pose === 'slack' ? on.top[1] : on.top[0]) - on.top[1] : 0;
     oi.x = px;
     oi.y = py + hop + (hop ? 0 : sink);
+    oi.el.classList.toggle('behind', sets.figures.some(([a, z]) => px > a && px < z));
     const ox = (px - S.cam) * T,
       oy = S.G - oi.y * T,
       [lx, ly] = first_
@@ -2602,7 +2663,7 @@
   more.addEventListener('click', e => {
     if (live && plain(e)) {
       e.preventDefault();
-      scrollTo({ top: sets.top + mix(first.s0, first.s1, 0.5), behavior: 'smooth' });
+      here.scrollIntoView({ behavior: 'smooth' });
     }
   });
   // (only for somebody who walks through the page with the keyboard: a finger puts the focus there, too, and wants to
@@ -2923,7 +2984,7 @@
       n.on =
         free &&
         (scene
-          ? x < front && (!single || !names[i + 1] || fx + names[i + 1].x * fw >= front)
+          ? x < front && x > 0 && (!single || !names[i + 1] || fx + names[i + 1].x * fw >= front)
           : open && i < 4 && m.there && y > m.s0 - VH * 0.05 && y < m.s1 + VH * 0.16);
       n.v += (((n.on ? 1 : 0) - n.k) * 210 - n.v * 17) * dt;
       n.k = Math.max(0, n.k + n.v * dt);
@@ -3168,16 +3229,18 @@
         day * 0.55
       );
     sets.face = [gx * T, G - gy * T - gw * T * 0.3125, gw * T];
-    const my_ = oy - gw * T * 0.05,
+    // (where the pillow hangs: to the left of the mouth)
+    const half = sets.pillow,
+      my_ = oy - gw * T * 0.05,
       low = Math.max(my_, tall ? Math.min(T * 4.6, sets.tag + T * 2) : T * 2.6);
     sets.mouth = [
       clamp(
         Math.min(
-          ox - gw * T * 0.085 - (low - my_) * 0.8,
-          cam > last.cam - 1 && low + T * 0.9 > G - last.word.offsetHeight ? (last.x - cam) * T - T * 3 : W
-        ),
-        T * 2.9,
-        W - T * 3.1
+          ox - (low - my_) * 0.8,
+          cam > last.cam - 1 && low + T * 0.9 > G - last.word.offsetHeight ? (last.x - cam - 0.2) * T : W
+        ) - half,
+        half + 8,
+        W - half - 8
       ),
       low
     ];
@@ -3286,6 +3349,7 @@
           0.9
         );
         if (tall) {
+          // (the two of them move as one, or else the sleeper would float above the hills)
           sleeper((L / 2 - 5.6) * T, low(2.8, 0.25), 11.2 * T, t, b, AWAKE, 1);
           row('far', (L / 2 - 4) * T, low(-0.4, 0.25), 24 * T, t, AWAKE, 1);
           row('mid', (L / 2 - 15) * T, low(-2.9, 0.18), 28 * T, t, AWAKE, 1);
@@ -3587,9 +3651,10 @@
       pose(s, s.t < 0.09 ? 'flat' : s.t < 0.16 || s.over ? 'slack' : '');
     }
     const r = rooms.find(r => r.kind === 'yardline'),
-      x = line.scrollLeft;
-    if (r.from < S.raw + H && r.floor > S.raw) {
-      if (!touched) line.scrollLeft = ease(clamp((S.raw + H * 0.55 - r.top) / (r.floor - r.top))) * reach;
+      near = r.from < S.raw + H && r.floor > S.raw;
+    if (near && !held) line.scrollLeft = ease(clamp((S.raw + H * 0.55 - r.top) / (r.floor - r.top))) * sets.reach;
+    const x = line.scrollLeft;
+    if (near) {
       const push = clamp((x - was) / Math.max(dt, 0.008) / T, -30, 30);
       swayV += (-sway * 46 - swayV * 4.2 - push * 1.5) * dt;
       sway = clamp(sway + swayV * dt, -7, 7);
@@ -3602,12 +3667,12 @@
 
   /* ---------------------------------------------------------------------------------------------------------- and go
  */
+  const reading = { at: 0, back: false };
   let before = 0,
     on = false,
     slow = 0,
     wait = 0,
-    w = innerWidth,
-    h = innerHeight;
+    w = innerWidth;
   S.far = 0;
   // whoever turns the phone, or pulls at the window, stays where they are: between the same two knots of the run, or in
   // the same room
@@ -3648,9 +3713,9 @@
     cancelAnimationFrame(wait);
     wait = requestAnimationFrame(() => {
       lay();
-      const back = place_;
+      const put = place_;
       place_ = null;
-      if (live) back?.();
+      if (live) put?.();
     });
   };
   const frame = now => {
@@ -3664,8 +3729,7 @@
       b = Math.sin((t * TAU) / BREATH),
       open = scrollY < sets.end;
     before = now / 1000;
-    S.calm = Math.abs(scrollY - S.raw) < 0.5 ? (S.calm || 0) + dt : 0;
-    if (Math.abs(scrollY - S.raw) > 1) S.down = scrollY > S.raw;
+    S.calm = Math.abs(scrollY - S.raw) < 0.5 ? S.calm + dt : 0;
     S.raw = scrollY;
     if (keysDown.size) {
       walk(dt);
@@ -3679,12 +3743,18 @@
     place(dt, t, b, open);
     around(dt, open);
     flights(dt);
-    // (while somebody reads the small print, a strip of sky is all there is to see: ten pictures a second will do)
-    const reading = S.calm > 0.4 && S.raw > sets.paper[0] && S.raw + VH < sets.paper[1];
-    S.rest = reading ? (S.rest || 0) + 1 : 0;
+    // (while somebody sits still over the small print, all there is to see of the land is a strip of sky: ten pictures
+    // a second will do)
+    S.rest = S.calm > 0.4 && S.raw > sets.paper[0] && S.raw + VH < sets.paper[1] ? S.rest + 1 : 0;
     if (S.rest % 6 === 0) paint(t, b, dt, open);
     hopping(dt, t);
     tag.classList.toggle('on', S.raw > VH * 0.6 && S.raw + H * 0.5 < rooms.find(r => r.kind === 'shop').top);
+    // it is pulled up where it would lie on words. The small print has them everywhere: there it comes down as soon as
+    // somebody turns back
+    if (Math.abs(S.raw - reading.at) > 6) {
+      reading.back = S.raw < reading.at;
+      reading.at = S.raw;
+    }
     const beneath = ([a, z]) => z > S.raw && a < S.raw + sets.tag;
     tag.classList.toggle(
       'up',
@@ -3692,10 +3762,8 @@
         ? sets.over.some(
             ([a, z]) => a - S.cam * T < tag.offsetLeft + tag.offsetWidth && z - S.cam * T > tag.offsetLeft
           ) || names.some(n => n.under)
-        : sets.words.some(beneath) || (S.down && beneath(sets.small))
+        : sets.words.some(beneath) || (!reading.back && beneath(sets.small))
     );
-    // (it would lie on the words of the small print: there it waits above, and comes down when somebody turns back)
-    tag.classList.toggle('half', beneath(sets.small) && !tag.classList.contains('up'));
     // a machine that cannot keep up gets a softer picture, not a slower one
     if (gone < 0.2) {
       slow += ((gone > 1 / 42) - slow) * 0.02;
@@ -3720,22 +3788,22 @@
       get('tent', { rx: 1, ry: 1 }, 'img/tent.webp'),
       get('pyjama', { rx: 1, ry: 1 }, 'img/pyjama.webp')
     ]).catch(console.warn);
-  later.goodbye = () => get('feet_n', {}, innerWidth < 720 ? 'img/s/feet.webp' : 'img/feet.webp').catch(console.warn);
+  later.goodbye = () => get('feet_n', {}, phone ? 'img/s/feet.webp' : 'img/feet.webp').catch(console.warn);
   for (const n in later) if ($('.' + n).classList.contains('seen')) later[n]();
   lay();
   if (live && !location.hash && scrollY < VH * 0.1) {
     oi.draw(path.X[0] * T, -path.Y[0] * T, 0, 1, 0, 0.6, -0.3);
     $('.home').classList.add('full');
   }
-  if (location.hash)
-    $(CSS.escape ? '#' + CSS.escape(location.hash.slice(1)) : location.hash)?.scrollIntoView();
+  if (location.hash) $(CSS.escape ? '#' + CSS.escape(location.hash.slice(1)) : location.hash)?.scrollIntoView();
   addEventListener('resize', () => {
-    // (a phone's bars come and go: the stage keeps its height then)
+    // (the bars of a phone come and go, and the stage keeps its height)
     if (!live || (innerWidth === w && stage.clientHeight === VH)) return;
     w = innerWidth;
-    h = innerHeight;
     refit(true);
   });
+  // (on paper there is only the picture book)
+  addEventListener('beforeprint', () => live && calm());
   // (a phone that is being turned may at first take its window for wider than it is, and change its mind without a word)
   new ResizeObserver(() => {
     if (live && Math.abs(canvas.clientWidth - W) > 1) refit(true);
@@ -3750,7 +3818,7 @@
         get('giant_n'),
         get('cloth_n', { rx: 1, ry: 1 }),
         get('cloth_id', { rx: 1, ry: 1, nearest: 1, one: 1 }),
-        get('sheet', {}, innerWidth < 720 ? 'img/s/sheet.webp' : 'img/sheet.webp')
+        get('sheet', {}, phone ? 'img/s/sheet.webp' : 'img/sheet.webp')
       ]);
     } catch (e) {
       console.warn(e);

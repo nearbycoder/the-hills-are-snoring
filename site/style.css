@@ -134,7 +134,7 @@
 /* a phone lying on its side */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   :root {
-    --t: clamp(30px, 8.2vh, 42px);
+    --t: clamp(18px, 8.2vh, 42px);
     --g0: 78vh;
     --g1: 62vh;
     --moon-x: 9.9;
@@ -142,7 +142,7 @@
   }
   @supports (height: 1svh) {
     :root {
-      --t: clamp(30px, 8.2svh, 42px);
+      --t: clamp(18px, 8.2svh, 42px);
       --g0: 78svh;
       --g1: 62svh;
     }
@@ -235,12 +235,10 @@ a {
 .stage {
   display: flow-root;
 }
+/* (where the address of the first chapter leads: while the land moves, main.js hangs this into the long way) */
 .here {
   position: absolute;
-  scroll-margin-top: 30vh;
-}
-.live .here {
-  scroll-margin-top: 0;
+  top: 0;
 }
 
 /* -------------------------------------------------------------------------------------------------- the first view */
@@ -493,6 +491,15 @@ a {
   width: max-content;
   max-width: 92vw;
 }
+/* (a thumb is wider than a line of text) */
+.free a {
+  position: relative;
+}
+.free a::after {
+  content: '';
+  position: absolute;
+  inset: -0.75em -0.5em;
+}
 .tell a {
   color: #4a2a9c;
 }
@@ -617,7 +624,7 @@ a {
   color: var(--cream);
   clip-path: inset(0 0 calc(var(--s) * 0.335) 0);
 }
-@media (max-width: 719px) {
+@media (max-width: 719px), (max-height: 520px) {
   .play {
     background-image: url(img/s/play.webp);
   }
@@ -668,6 +675,7 @@ a {
   }
   .ribbon {
     margin-top: calc(var(--t) * 0.3);
+    transform: translateX(max(-50%, calc(0.5rem - var(--t) * 0.95 - var(--w) / 2)));
   }
   .free {
     top: calc(var(--t) * 0.5);
@@ -1001,7 +1009,10 @@ figcaption {
   font: var(--head);
   font-size: max(1.2rem, calc(var(--t) * 0.48));
   transform-origin: 50% 4%;
-  background: url(img/cost.webp) 0 0 / 100% 100% no-repeat;
+  /* (the golden one is fetched along with it, so that it is there when it is wanted) */
+  background:
+    url(img/cost.webp) 0 0 / 100% 100% no-repeat,
+    url(img/cost_gold.webp) 0 0 / 0 0 no-repeat;
 }
 .cost.can {
   background-image: url(img/cost_gold.webp);
@@ -1047,6 +1058,7 @@ figcaption {
 .inches {
   --inch: clamp(42px, calc(var(--vh) * 7.5), 72px);
   --dec: 3.8095;
+  --zero: calc(var(--inch) * 38.095);
   position: absolute;
   z-index: 2;
   left: 0;
@@ -1060,15 +1072,15 @@ figcaption {
 }
 .inches i {
   position: absolute;
-  left: calc(var(--inch) * -22.86);
+  left: calc(var(--zero) * -1);
   top: 0;
-  width: calc(var(--inch) * 160);
+  width: calc(var(--inch) * 176);
   height: 100%;
   background: url(img/tape.webp) 0 0 / calc(var(--inch) * 7.619) 100%;
 }
 .inches b {
   position: absolute;
-  left: calc(var(--inch) * (var(--dec) * var(--at) + 22.86));
+  left: calc(var(--zero) + var(--inch) * var(--dec) * var(--at));
   bottom: 21%;
   translate: -50% 0;
   font-weight: inherit;
@@ -1117,14 +1129,14 @@ figcaption {
 }
 .mumble {
   position: absolute;
-  width: calc(var(--t) * 5.6);
+  width: 11em;
   aspect-ratio: 640 / 207;
   display: grid;
   place-items: center;
   background: url(img/pillow.webp) 0 0 / 100% 100%;
   color: var(--ink);
   font: var(--head);
-  font-size: min(max(1.05rem, calc(var(--t) * 0.46)), calc(var(--t) * 0.62));
+  font-size: min(max(1.05rem, calc(var(--t) * 0.42)), calc(var(--t) * 0.62));
   white-space: nowrap;
 }
 
@@ -1155,6 +1167,9 @@ figcaption {
   left: 0;
   bottom: 0;
 }
+.live .strip > .oi.behind {
+  z-index: -1;
+}
 .live:not(.world) .strip > .oi:not([style]) {
   visibility: hidden;
 }
@@ -1175,6 +1190,9 @@ figcaption {
   top: calc(var(--t) * 2.1);
 }
 @media (min-aspect-ratio: 1/1) {
+  .live [data-stop='body'] .tell {
+    max-width: min(92vw, max(calc(var(--t) * 11.6), 33em));
+  }
   .live [data-stop='back'] .tell {
     max-width: calc((var(--w, 9) + 1.1) * var(--t));
   }
@@ -1218,8 +1236,9 @@ figcaption {
   filter: drop-shadow(0 1px 1px rgb(30 20 60 / 0.6));
 }
 .live .inches {
+  overflow-x: clip;
   transform: translateY(150%);
-}
+} /* (the strip in it is far wider than any window, and would look in again from the side when the tape is put away) */
 /* how far from Oi the picture stands */
 [data-stop] {
   --at: 0.9;
@@ -1267,8 +1286,8 @@ figcaption {
   left: calc((var(--w) - 1.27) * var(--t) + var(--sheet));
 }
 .live .mumble {
-  left: calc(var(--t) * -2.8);
-  top: calc(var(--t) * -1.8);
+  left: -5.5em;
+  top: -3.55em;
 }
 /* this word hangs, so that there is a gap to lean through */
 .live [data-stop='lean'] .word {
@@ -1280,14 +1299,17 @@ figcaption {
   position: absolute;
   left: 13%;
   bottom: calc(100% - var(--k) * 0.34);
-  width: calc(var(--t) * 0.13);
-  height: max(calc(var(--t) * 12), 100vh);
-  margin: 0;
-  background: url(img/string.webp) 0 100% / 100% auto repeat-y;
+  width: calc(var(--t) * 1.2);
+  height: calc(var(--cord, 4em) + var(--k) * 0.34);
+  margin: 0 0 0 calc(var(--t) * -0.54);
+  padding-top: calc(var(--t) * 0.36);
+  background:
+    url(img/pin.webp) 50% 0 / 100% auto no-repeat border-box,
+    url(img/string.webp) 50% 100% / calc(var(--t) * 0.13) auto repeat-y content-box;
   z-index: -1;
 }
 .live [data-stop='lean'] .word::after {
-  left: 82%;
+  left: 78%;
 }
 @media (max-aspect-ratio: 1/1) {
   [data-stop] {
@@ -1336,18 +1358,20 @@ figcaption {
   .hoop::after {
     display: none;
   }
-  .live .stop > figure {
-    left: calc(var(--in) * -1 * var(--t) + 4vw);
+  .live .stop > .cinema {
+    left: calc(50vw - var(--sheet) / 2 - var(--in) * var(--t));
     margin: 0;
   }
   .live .stop > .hoop {
+    margin: 0;
     left: calc(96vw - var(--ring) - var(--in) * var(--t));
   }
   .cost {
     left: -13%;
   }
+  /* (below the price tag with Play) */
   .live .hoop {
-    top: calc(var(--g1) * -1 + var(--t) * 1.7);
+    top: calc(var(--g1) * -1 + max(var(--t) * 1.7, min(3.9rem, 25vw)));
     transform-origin: 50% calc(var(--t) * -1.8);
   }
   .live .stop .hoop::before {
@@ -1371,9 +1395,6 @@ figcaption {
     left: calc(var(--t) * -0.2);
     right: calc(var(--t) * -0.2);
   }
-  .live .prop {
-    display: none;
-  }
   .inches {
     --dec: 1.9048;
   }
@@ -1382,6 +1403,7 @@ figcaption {
   }
 }
 
+/* (the sheep only where the button of the trailer has room between them) */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1), (max-aspect-ratio: 13/10) {
   .live .prop {
     display: none;
@@ -1546,9 +1568,13 @@ html .night a.swing:focus-visible {
   z-index: 2;
   left: calc(var(--left) + var(--wide) * 0.05);
   width: calc(var(--wide) * 0.9);
+  /* (never further down than the middle of the hem) */
   top: calc(
-    var(--hang) + var(--wide) * 0.5563 +
-      max(0.35rem, (var(--high) - var(--hang) - var(--wide) * 0.5563 - 4.5rem) * 0.25)
+    var(--hang) +
+      min(
+        var(--wide) * 0.5563 + max(0.35rem, (var(--high) - var(--hang) - var(--wide) * 0.5563 - 4.5rem) * 0.25),
+        var(--wide) * 0.635 - 28px
+      )
   );
   display: flex;
   align-items: center;
@@ -1558,11 +1584,15 @@ html .night a.swing:focus-visible {
   text-align: center;
   text-wrap: balance;
   font: var(--head);
-  font-size: min(clamp(1.0625rem, 2vw, 1.8rem), max(17px, 4.6vw));
+  font-size: clamp(1.0625rem, 2vw, 1.8rem);
+}
+.plate span {
+  display: inline-block;
+  color: #4a3a86;
 }
 .turn {
   flex: none;
-  width: 3.5rem;
+  width: 56px;
   aspect-ratio: 1;
   margin: 0;
   padding: 0;
@@ -1583,6 +1613,9 @@ html .night a.swing:focus-visible {
 .turn:active {
   transform: scale(0.92);
 }
+.turn:focus-visible {
+  outline-color: #4a2a9c;
+}
 .showing :is(.cinema, body > .swing, .away) {
   visibility: hidden;
 }
@@ -1595,19 +1628,47 @@ html .night a.swing:focus-visible {
 .calm.showing :is(.stop, .room, .floor) > * {
   visibility: hidden;
 }
+/* (hardly wider than tall: there is room above, too) */
+@media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 5/4) and (min-height: 521px) {
+  .night {
+    --hang: 11vh;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .night {
+    --tag: min(max(1.25rem, 1vw), 8vw);
     --aside: 0px;
     --lead: 2vw;
     --hang: 19vh;
     --foot: 15vh;
-    --wide: min(96vw, calc((var(--high) - var(--hang) - var(--foot) * 0.5 - 8.6rem) / 0.729));
+    --wide: min(96vw, calc((var(--high) - var(--hang) - var(--foot) * 0.5 - min(8.6rem, 30vh)) / 0.729));
   }
   .plate {
-    top: calc(var(--hang) + var(--wide) * 0.5563 + min(0.4rem, 1.7vw));
+    top: calc(var(--hang) + var(--wide) * 0.635);
+    translate: 0 -50%;
+    font-size: clamp(1.0625rem, 3vw, 1.8rem);
+    line-height: 1.15;
+  }
+  @media (max-width: 600px) {
+    .plate span {
+      display: block;
+    }
   }
   .turn {
-    width: min(3rem, 14vw);
+    width: 48px;
+  }
+  /* (very large letters do not fit on the cloth: they stand below it, on the dark) */
+  .big .plate {
+    top: calc(var(--hang) + var(--wide) * 0.729 + 0.2rem);
+    translate: none;
+    font-size: min(1.0625rem, 8vw);
+    color: var(--cream);
+  }
+  .big .plate span {
+    color: inherit;
+  }
+  .big .turn:focus-visible {
+    outline-color: var(--gold);
   }
   .lights {
     background: linear-gradient(rgb(22 20 60 / 0.86), rgb(13 12 40 / 0.95) 46%);
@@ -1633,13 +1694,19 @@ html .night a.swing:focus-visible {
       display: block;
       top: calc(var(--hang) + var(--wide) * 0.729 + 5.4rem);
     }
+    @media (max-height: 760px) {
+      .big .lay {
+        display: none;
+      }
+    }
   }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .night {
     --lead: max(0.6rem, env(safe-area-inset-left, 0px));
-    --tag: 1.0625rem;
-    --hang: 0.55rem;
+    --tag: min(1.0625rem, 6.4vh);
+    --aside: calc(8.2rem + env(safe-area-inset-right, 0px));
+    --hang: min(0.55rem, 2.4vh);
     --foot: 0px;
   }
   .row {
@@ -1655,17 +1722,25 @@ html .night a.swing:focus-visible {
     left: auto;
     right: max(0.9rem, env(safe-area-inset-right));
     width: calc(var(--aside) - 1.2rem);
-    top: 6.6rem;
+    top: calc(var(--tag) * 6.2);
     flex-wrap: wrap;
+    justify-content: center;
     color: var(--cream);
+    font-size: min(1.0625rem, 7.4vh);
     line-height: 1.15;
   }
   .plate p {
     order: 3;
     flex: 0 0 100%;
   }
-  .gallery .plate span {
+  .plate span {
     color: inherit;
+  }
+  .turn {
+    width: 48px;
+  }
+  .turn:focus-visible {
+    outline-color: var(--gold);
   }
 }
 
@@ -1695,12 +1770,9 @@ html .night a.swing:focus-visible {
   transform: none;
   visibility: visible;
 }
-/* (its string pulls it up while there are words beneath it; but not quite, where there are very many) */
-.swing.on.half {
-  transform: translateY(-37%);
-}
+/* (its string pulls it up while there are words beneath it) */
 .swing.on.up {
-  transform: translateY(-86%);
+  transform: translateY(-130%);
 }
 .swing.on:hover,
 .swing.on:focus-visible {
@@ -1726,7 +1798,8 @@ html .night a.swing:focus-visible {
 }
 .floor,
 .stop,
-.yours {
+.yours,
+.blanket {
   --cloth: none;
   --top: none;
   --foot: none;
@@ -1765,9 +1838,12 @@ html .night a.swing:focus-visible {
 .still-asleep + .floor {
   --shift: calc(var(--t) * -5);
 }
-.yardline + .floor,
 .yours {
   --shift: calc(var(--t) * -13.4);
+}
+/* (counted from the middle, as the paper below hangs from there: its two stitches are never under the deepest step) */
+.yardline + .floor {
+  --shift: calc(50% + var(--t) * 4.6);
 }
 .shop + .floor {
   --shift: calc(var(--t) * -8.6);
@@ -1811,6 +1887,15 @@ html:not([class]) .cloth,
   .gold.seen {
     --cloth: url(img/s/cloth_a.webp);
   }
+  html:not([class]) .skin,
+  .skin.seen {
+    --cloth: url(img/s/cloth_s.webp);
+  }
+  html:not([class]) .cloth,
+  .cloth.seen,
+  .seen .yours {
+    --cloth: url(img/s/cloth_d.webp);
+  }
 }
 .room .word {
   position: absolute;
@@ -1822,47 +1907,59 @@ html:not([class]) .cloth,
   --wide: 9.71;
 }
 
-/* under the covers */
+/* under the covers. The quilt is pulled over the window: its picture is 44 tiles wide and 16 high (the widest windows
+   get larger ones), below it the cloth goes on, and it ends as every ground does */
+.covers {
+  --b: max(var(--t), calc(100vw / 43.9));
+}
 .blanket {
+  --pulled: none;
+  --shift: calc(var(--t) * -6);
   position: absolute;
   left: 50%;
   top: 0;
-  --b: max(var(--t), calc(100vw / 43.9));
   width: calc(var(--b) * 44);
-  height: calc(var(--b) * 21);
+  height: calc(var(--b) * 16 + var(--t) * 3.6);
   margin-left: calc(var(--b) * -22);
   pointer-events: none;
-  -webkit-mask: linear-gradient(#000 76%, transparent);
-  mask: linear-gradient(#000 76%, transparent);
 }
-html:not([class]) .blanket,
-.seen .blanket {
-  background: url(img/blanket.webp) 0 0 / 100% auto no-repeat;
-}
+.blanket::before,
 .blanket::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--b) * 15.98);
-  bottom: 0;
+  inset: 0;
+}
+.blanket::before {
+  padding-top: calc(var(--b) * 15.98);
   background:
-    linear-gradient(transparent, #12112c 62%),
-    url(img/cloth_n.webp) 0 calc(var(--b) * -15.98) / calc(var(--b) * 32) auto;
+    var(--pulled) 0 0 / 100% auto no-repeat,
+    var(--cloth) 0 0 / calc(var(--b) * 32) auto padding-box content-box;
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+}
+.blanket::after {
+  background: var(--foot) var(--end);
+}
+html:not([class]) .blanket,
+.seen .blanket {
+  --pulled: url(img/blanket.webp);
+  --cloth: url(img/cloth_n.webp);
+  --foot: url(img/foot_n.webp);
 }
 @media (max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
-  .blanket::after {
-    background-image: linear-gradient(transparent, #12112c 62%), url(img/s/cloth_n.webp);
+  html:not([class]) .blanket,
+  .seen .blanket {
+    --cloth: url(img/s/cloth_n.webp);
   }
 }
-@media (max-width: 719px) {
+@media (max-width: 719px), (max-height: 520px) {
   html:not([class]) .film,
   .film.seen {
     background-image: url(img/s/cotton.webp);
   }
 }
 .covers {
-  padding-top: calc(var(--t) * 16.4);
+  padding-top: calc(var(--b) * 16 + var(--t) * 0.4);
   overflow-x: clip;
 }
 /* one window: the theatre as large as the height allows, the name beneath it (its shorter line may stand beside it),
@@ -1905,7 +2002,7 @@ html:not([class]) .blanket,
 .fort::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 -3% -3%;
   background: 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
@@ -1999,7 +2096,7 @@ html:not(.live) .out .room::before {
 .line figcaption {
   pointer-events: none;
 }
-:is(.line, .plate) span {
+.line span {
   display: inline-block;
   color: #4a3a86;
 }
@@ -2069,8 +2166,9 @@ html:not(.live) .out .room::before {
 }
 .leaflet {
   --pad: min(calc(var(--t) * 1.4), 7.4cqw);
+  --free: calc(100cqw - var(--t) * 0.5);
   position: relative;
-  width: min(100cqw - var(--t) * 0.5, max(var(--t) * 20.6, 74rem));
+  width: min(var(--free), max(var(--t) * 20.6, 74rem));
   margin: calc(var(--t) * -1) auto 0;
   padding: calc(var(--t) * 1.25) var(--pad) calc(var(--t) * 0.95);
   color: var(--ink);
@@ -2085,6 +2183,18 @@ html:not(.live) .out .room::before {
   z-index: -1;
   inset: 2em calc(1.5em + 200vw) 1.5em calc(1.5em - 200vw);
   box-shadow: 200vw 0.5em 2em rgb(50 20 60 / 0.42);
+}
+/* (printed: no shadows, nothing that hangs in front, and paper has its colour, also where nobody has been) */
+@media print {
+  .leaflet::before,
+  .care::before,
+  html .swing {
+    display: none;
+  }
+  .leaflet,
+  .care {
+    background: #f2e5cf !important;
+  }
 }
 html:not([class]) .leaflet,
 .leaflet.seen {
@@ -2140,10 +2250,10 @@ html:not([class]) .leaflet,
   mask: linear-gradient(90deg, transparent, #000 1.4em calc(100% - 1.4em), transparent);
   pointer-events: none;
 }
+/* (its headline is measured by the label, not by the window) */
 .leaflet .word {
   position: static;
-  --c: 1;
-  --rest: 3.4;
+  --k: min(var(--t), calc((var(--free) - var(--pad) * 2) / var(--wide)));
   --wide: 10.1;
   margin-bottom: 0.3em;
 }
@@ -2173,8 +2283,8 @@ html:not([class]) .leaflet,
   left: var(--x);
   top: var(--y);
   translate: var(--at);
+  font-size: min(1.1em, max(17px, 4.8vw));
   color: inherit;
-  font-size: min(1.1em, 5.4vw);
 }
 .scene {
   position: relative;
@@ -2394,6 +2504,20 @@ kbd {
   border: 0 solid transparent;
   border-image: url(img/cap.webp) 44 44 50 44 fill / 0.66em 0.66em 0.75em 0.66em;
 }
+/* (where there are only thumbs, the thumbs come first) */
+@media (hover: none), (pointer: coarse) {
+  .hands {
+    display: flex;
+    flex-direction: column;
+  }
+  .hands > h3 {
+    order: -2;
+  }
+  .hands > p {
+    order: -1;
+    margin-bottom: 0.8em;
+  }
+}
 .pair section + section,
 .pair > * + * {
   margin-top: 1.5em;
@@ -2516,20 +2640,16 @@ kbd {
   /* a tablet lying on its side: two columns */
   .leaflet {
     --pad: calc(var(--t) * 1.05);
-    width: min(100cqw - var(--t) * 2.2, max(var(--t) * 20.6, 74rem));
-  }
-  .leaflet .word {
-    --rest: 14;
+    --free: calc(100cqw - var(--t) * 2.2);
   }
   .intro {
     grid-template: 'word word' auto 'kind kind' auto 'round scene' 1fr 'round climb' auto / 5fr 7fr;
     gap: 1.5em 2.6em;
   }
-  .leaflet .intro .word {
+  .intro .word {
     grid-area: word;
     flex-direction: row;
-    --wide: 15.6;
-    --rest: 5;
+    --wide: 15.75;
   }
   .intro .word > * + * {
     margin: 0 0 0 calc(var(--k) * 0.34);
@@ -2822,13 +2942,15 @@ html:not([class]) .system:first-child .price,
   padding-left: calc(var(--t) * 0.2);
   padding-right: calc(var(--t) * 0.2);
 }
-/* (a phone lying on its side: the stool stands beside the name, and the others in a row) */
+/* (a phone lying on its side: the others stand in a row, and one's own stool beside the name, if there is room for both.
+   If not, --lack is a long way, and the stool stands below the name, in the middle) */
 @media (min-aspect-ratio: 1/1) {
   .table {
+    --lack: calc((var(--side) * 2 + var(--k) * 9.45 + var(--t) * 8.6 - 100vw) * 999);
     flex-flow: row wrap;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: calc(var(--t) * -2.3);
+    margin-top: clamp(calc(var(--t) * -2.3), var(--lack), calc(var(--t) * 2.7));
   }
   .system:nth-child(n) {
     --seat: min(calc(var(--t) * 4.6), calc((100vw - var(--side) * 2 - var(--t)) / 5));
@@ -2839,7 +2961,7 @@ html:not([class]) .system:first-child .price,
     --seat: calc(var(--t) * 6.4);
   }
   .yours .seat {
-    margin: 0 calc(var(--t) * 0.7) 0 auto;
+    margin: 0 clamp(calc(var(--t) * 0.7), var(--lack), calc(50% - var(--seat) / 2)) 0 auto;
   }
   /* (nobody knows whose is whose: all six in a row) */
   .table:where(:not(:has(.yours))) {
@@ -2916,7 +3038,10 @@ html:not([class]) .care,
 #iphone {
   scroll-margin-top: calc(var(--t) * 3);
 }
-@media (min-height: 640px) and (min-aspect-ratio: 5/4) {
+/* (measured in letters, as the label has to fit in above the stools for whoever reads large ones, too: where it is
+   narrower, it is higher) */
+@media (min-aspect-ratio: 5/4) and (min-width: 75em) and (min-height: 40em),
+  (min-aspect-ratio: 5/4) and (min-height: 47.5em) {
   @container take (min-width: 58em) {
     .take > *:nth-child(n) {
       --label: clamp(30em, 46vw, max(36em, calc(var(--t) * 10.6)));
@@ -3005,7 +3130,7 @@ html:not([class]) .care,
       min-height: calc(var(--t) * 2.6);
     }
     /* (below the label there is not always room for a teapot) */
-    @media (min-height: 860px) {
+    @media (min-height: 53.75em) {
       .feast :nth-child(2) {
         display: none;
       }
@@ -3018,7 +3143,7 @@ html:not([class]) .care,
         height: calc(var(--t) * 2.5);
       }
     }
-    @media (max-height: 859px) {
+    @media (max-height: 53.69em) {
       .feast :nth-child(n + 3) {
         display: none;
       }
@@ -3149,10 +3274,13 @@ html:not([class]) .feet,
   }
 }
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
-  .yard .sheep {
+  .sewing :nth-child(n + 4) {
     display: none;
   }
-  .sewing :nth-child(n + 4) {
+}
+/* (no sheep where it would lie on a stool) */
+@media (max-aspect-ratio: 3/2), (max-height: 520px) and (max-aspect-ratio: 7/4) {
+  .yard .sheep {
     display: none;
   }
 }
@@ -3279,17 +3407,13 @@ html:not(.live) .bow {
   .yardline .oi {
     width: calc(var(--t) * 0.6);
   }
-  .sheet,
-  .line .film {
-    width: 82vw;
-  }
   .line {
     gap: calc(var(--t) * 0.45);
     padding-left: 4vw;
     padding-right: 4vw;
   }
   .yardline {
-    height: max(calc(var(--t) * 11.6), calc(82vw * 0.729 + var(--t) * 4.59));
+    --sheet: 82vw;
   }
   .sewing {
     right: 4vw;
@@ -3341,9 +3465,32 @@ html:not(.live) .still {
 html:not(.live) .strip {
   display: flow-root;
 }
+/* (the arrow stands in the middle, below the line; in a wide window beside it, if the line reaches as far as that) */
+html:not(.live) .more {
+  top: max(calc(var(--vh) * 100 - var(--g0) - var(--size) - 0.6rem), calc(var(--t) * 0.72 + 3rem));
+}
+@media (max-width: 359px) {
+  html:not(.live) .more {
+    top: max(calc(var(--vh) * 100 - var(--g0) - var(--size) - 0.6rem), calc(var(--t) * 0.72 + 4.5rem));
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 459px) {
+  html:not(.live) .more {
+    display: none;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  html:not(.live) .more {
+    top: calc(var(--vh) * 100 - var(--g0) - var(--size) - 0.6rem);
+    left: min(
+      max(calc(50vw - var(--size) / 2), calc(var(--side) + max(1.0625rem, var(--t) * 0.334) * 20.9 + 0.5rem)),
+      calc(100vw - var(--size) - 0.5rem)
+    );
+  }
+}
 html:not(.live) .strip > .oi {
   bottom: auto;
-  top: calc(var(--t) * -3.02);
+  top: calc(var(--t) * -3.5);
 }
 html:not(.live) .stage::after {
   content: '';
@@ -3413,6 +3560,8 @@ html:not(.live) :is([data-stop='hills'], [data-stop='run']) {
 }
 html:not(.live) :is([data-stop='line'], [data-stop='lean']) {
   --sky: var(--night);
+  --near: url(img/near_n.webp);
+  --mid: url(img/mid_n.webp);
 }
 html:not(.live) :is([data-stop='bold'], [data-stop='back'], [data-stop='wake']) {
   --sky: var(--dawn);
@@ -3456,8 +3605,10 @@ html:not(.live) [data-stop='wake'] {
   --who: url(img/giant_m.webp);
 }
 html:not(.live) [data-stop='hills'] {
-  scroll-margin-top: calc(var(--t) * -2);
   margin-top: calc(var(--vh) * 100 - var(--g0));
+}
+html:not(.live) .here {
+  scroll-margin-top: calc(var(--t) * -2);
 }
 html:not(.live) [data-stop='hills']::before {
   top: 0;
@@ -3690,7 +3841,14 @@ html:not([class]) .swing {
   display: none;
 }
 .calm .swing {
-  transition: none;
+  transform: none;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+.calm .swing.on {
+  opacity: 1;
 }
 @media (max-aspect-ratio: 1/1), (max-height: 640px) {
   html:not(.live) .names li {
@@ -3719,6 +3877,8 @@ html:not([class]) .swing {
   }
   html:not(.live) :is([data-stop='hills'], [data-stop='run']) {
     --cloth: url(img/s/cloth_n.webp);
+  }
+  html:not(.live) :is([data-stop='hills'], [data-stop='run'], [data-stop='line'], [data-stop='lean']) {
     --near: url(img/s/near_n.webp);
     --mid: url(img/s/mid_n.webp);
   }
@@ -3729,26 +3889,6 @@ html:not([class]) .swing {
 @media (max-aspect-ratio: 1/1) {
   html:not(.live) .stop {
     --air: 4;
-    --ring: calc(var(--t) * 6.2);
-  }
-  html:not(.live) :is([data-stop='line'], [data-stop='lean'], [data-stop='bold'], [data-stop='back']) {
-    --air: 8.2;
-  }
-  html:not(.live) .hoop {
-    z-index: auto;
-    left: 5vw;
-    right: auto;
-    top: calc(var(--t) * 0.5);
-  }
-  html:not(.live) .hoop::before {
-    content: '';
-    position: absolute;
-    z-index: -2;
-    left: 49%;
-    bottom: 93.5%;
-    width: calc(var(--t) * 0.12);
-    height: calc(var(--t) * 2.2);
-    background: url(img/string.webp) 0 100% / 100% auto repeat-y;
   }
   html:not(.live) :is([data-stop='hills'], [data-stop='wake']) {
     --air: 7.4;
@@ -3794,11 +3934,6 @@ html:not([class]) .swing {
   html:not(.live) .covers {
     margin-top: calc(var(--t) * -8.6);
   }
-  html:not(.live) .mumble {
-    right: auto;
-    left: 4vw;
-    top: calc(var(--t) * 1.9);
-  }
   html:not(.live) .still-asleep {
     --giant: 15;
     --gx: calc(50vw - var(--t) * 10.2);
@@ -3822,6 +3957,37 @@ html:not([class]) .swing {
     height: calc(var(--t) * 7);
     background: url(img/near_m.webp) calc(50vw - var(--t) * 9) calc(100% + var(--t) * 2.8) / calc(var(--t) * 34) auto
       repeat-x;
+  }
+}
+/* (upright or nearly square: beside a word there is no room for a hoop, so it hangs above it) */
+@media (max-aspect-ratio: 7/5) {
+  html:not(.live) :is([data-stop='line'], [data-stop='lean'], [data-stop='bold'], [data-stop='back']) {
+    --air: 8.2;
+    --ring: calc(var(--t) * 6.2);
+  }
+  html:not(.live) .hoop {
+    z-index: auto;
+    left: calc(50vw - var(--ring) / 2);
+    right: auto;
+    top: calc(var(--t) * 0.5);
+  }
+  html:not(.live) .hoop::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    left: 49%;
+    bottom: 93.5%;
+    width: calc(var(--t) * 0.12);
+    height: calc(var(--t) * 2.2);
+    background: url(img/string.webp) 0 100% / 100% auto repeat-y;
+  }
+  html:not(.live) :is(.hoop::after, .pennant) {
+    display: none;
+  }
+  html:not(.live) .mumble {
+    right: auto;
+    left: 4vw;
+    top: calc(var(--t) * 1.9);
   }
 }
 /* somebody reads with very large letters on a small screen: the captions keep out of the pictures, and the names of the
@@ -3882,120 +4048,4 @@ html.big .names span {
 .calm :is(.stop, .room):not(.seen)::before,
 .calm :is(.stop, .room):not(.seen)::after {
   background-image: none !important;
-}
-
-/* the blanket ends in a sewn hem */
-.blanket {
-  -webkit-mask: none;
-  mask: none;
-  height: calc(var(--b) * 19.6);
-  background: none !important;
-  --end: calc(var(--b) * -6) 100% / calc(var(--b) * 24) calc(var(--b) * 2.2) repeat-x;
-}
-.blanket::before,
-.blanket::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.blanket::before {
-  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
-  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
-}
-html:not([class]) .blanket::before,
-.seen .blanket::before {
-  background: url(img/blanket.webp) 0 0 / 100% auto no-repeat;
-}
-.blanket::after {
-  top: 0;
-  background: none;
-}
-.seen .blanket::after {
-  background: url(img/foot_n.webp) var(--end);
-}
-.blanket i {
-  position: absolute;
-  inset: calc(var(--b) * 15.98) 0 0;
-  background: url(img/cloth_n.webp) 0 calc(var(--b) * -15.98) / calc(var(--b) * 32) auto;
-  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
-  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
-}
-@media (max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
-  .blanket i {
-    background-image: url(img/s/cloth_n.webp);
-  }
-}
-/* the tag goes up altogether */
-.swing.on.up {
-  transform: translateY(-130%);
-}
-/* the still page: Oi stands on the stool */
-html:not(.live) .strip > .oi {
-  top: calc(var(--t) * -3.5);
-}
-/* the pillow lies beside the little house */
-.mumble {
-  width: calc(var(--t) * 4.6);
-  font-size: min(max(0.95rem, calc(var(--t) * 0.39)), calc(var(--t) * 0.52));
-}
-/* on a phone the thumbs come first */
-@media (pointer: coarse) {
-  .hands {
-    display: flex;
-    flex-direction: column;
-  }
-  .hands > * {
-    order: 2;
-  }
-  .hands > h3 {
-    order: 0;
-  }
-  .hands > p {
-    order: 1;
-  }
-}
-html:not(.live) :is([data-stop='line'], [data-stop='lean']) {
-  --near: url(img/near_n.webp);
-  --mid: url(img/mid_n.webp);
-}
-
-.live [data-stop='lean'] .word::before,
-.live [data-stop='lean'] .word::after {
-  width: calc(var(--t) * 1.2);
-  margin-left: calc(var(--t) * -0.54);
-  height: calc(var(--cord, 4em) + var(--k) * 0.34);
-  background:
-    url(img/pin.webp) 50% 0 / calc(var(--t) * 1.2) auto no-repeat,
-    url(img/string.webp) 50% 100% / calc(var(--t) * 0.13) auto repeat-y content-box;
-  padding-top: calc(var(--t) * 0.36);
-  box-sizing: border-box;
-}
-/* the leaflet hangs a little lower, so that the deepest step of the hem lets both cross stitches be seen */
-@media (min-aspect-ratio: 1/1) {
-  .leaflet {
-    margin-top: calc(var(--t) * -0.45);
-  }
-}
-
-/* a page that is enlarged three or four times: nothing stands in front of the two stools, and the hoops hang above the words */
-@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 719px) {
-  .yard,
-  .hint,
-  .more {
-    display: none;
-  }
-  html:not(.live) :is([data-stop='line'], [data-stop='lean'], [data-stop='bold'], [data-stop='back']) {
-    --air: 8.2;
-  }
-  html:not(.live) .hoop {
-    z-index: auto;
-    left: 5vw;
-    right: auto;
-    top: calc(var(--t) * 0.5);
-  }
-}
-@media (max-height: 220px) {
-  .ribbon {
-    display: none;
-  }
 }
