@@ -235,6 +235,13 @@ a {
 .stage {
   display: flow-root;
 }
+.here {
+  position: absolute;
+  scroll-margin-top: 30vh;
+}
+.live .here {
+  scroll-margin-top: 0;
+}
 
 /* -------------------------------------------------------------------------------------------------- the first view */
 .still {
@@ -302,7 +309,7 @@ a {
     url(img/top_n.webp) 0 0 / calc(var(--t) * 2) calc(var(--t) * 2.5) repeat-x,
     url(img/cloth_n.webp) 0 0 / calc(var(--t) * 32) auto;
 }
-@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+@media (max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
   .s-giant {
     background-image: url(img/s/giant_n.webp);
   }
@@ -1049,13 +1056,13 @@ figcaption {
   pointer-events: none;
   color: #2a2468;
   font: var(--head);
-  font-size: calc(var(--inch) * 0.36);
+  font-size: max(17px, calc(var(--inch) * 0.36));
 }
 .inches i {
   position: absolute;
   left: calc(var(--inch) * -22.86);
   top: 0;
-  width: calc(var(--inch) * 126);
+  width: calc(var(--inch) * 160);
   height: 100%;
   background: url(img/tape.webp) 0 0 / calc(var(--inch) * 7.619) 100%;
 }
@@ -1353,7 +1360,7 @@ figcaption {
     background: url(img/string.webp) 0 100% / 100% auto repeat-y;
   }
   [data-stop='run'] {
-    --sheet: 92vw;
+    --sheet: min(92vw, calc((var(--g1) - var(--t) * 3.5) * 1.371));
     --legs: calc(var(--t) * 2.9);
   }
   .cinema::after {
@@ -1375,7 +1382,7 @@ figcaption {
   }
 }
 
-@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 520px) and (min-aspect-ratio: 1/1), (max-aspect-ratio: 13/10) {
   .live .prop {
     display: none;
   }
@@ -1551,7 +1558,7 @@ html .night a.swing:focus-visible {
   text-align: center;
   text-wrap: balance;
   font: var(--head);
-  font-size: clamp(1.0625rem, 2vw, 1.8rem);
+  font-size: min(clamp(1.0625rem, 2vw, 1.8rem), max(17px, 4.6vw));
 }
 .turn {
   flex: none;
@@ -1597,10 +1604,10 @@ html .night a.swing:focus-visible {
     --wide: min(96vw, calc((var(--high) - var(--hang) - var(--foot) * 0.5 - 8.6rem) / 0.729));
   }
   .plate {
-    top: calc(var(--hang) + var(--wide) * 0.5563 + 0.4rem);
+    top: calc(var(--hang) + var(--wide) * 0.5563 + min(0.4rem, 1.7vw));
   }
   .turn {
-    width: 3rem;
+    width: min(3rem, 14vw);
   }
   .lights {
     background: linear-gradient(rgb(22 20 60 / 0.86), rgb(13 12 40 / 0.95) 46%);
@@ -1657,7 +1664,7 @@ html .night a.swing:focus-visible {
     order: 3;
     flex: 0 0 100%;
   }
-  .plate span {
+  .gallery .plate span {
     color: inherit;
   }
 }
@@ -1799,7 +1806,7 @@ html:not([class]) .cloth,
   --foot: url(img/foot_d.webp);
   --calm: rgb(255 244 232 / 0.3);
 }
-@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+@media (max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
   html:not([class]) .gold,
   .gold.seen {
     --cloth: url(img/s/cloth_a.webp);
@@ -1820,9 +1827,10 @@ html:not([class]) .cloth,
   position: absolute;
   left: 50%;
   top: 0;
-  width: calc(var(--t) * 44);
-  height: calc(var(--t) * 21);
-  margin-left: calc(var(--t) * -22);
+  --b: max(var(--t), calc(100vw / 43.9));
+  width: calc(var(--b) * 44);
+  height: calc(var(--b) * 21);
+  margin-left: calc(var(--b) * -22);
   pointer-events: none;
   -webkit-mask: linear-gradient(#000 76%, transparent);
   mask: linear-gradient(#000 76%, transparent);
@@ -1836,13 +1844,13 @@ html:not([class]) .blanket,
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--t) * 15.98);
+  top: calc(var(--b) * 15.98);
   bottom: 0;
   background:
     linear-gradient(transparent, #12112c 62%),
-    url(img/cloth_n.webp) 0 calc(var(--t) * -15.98) / calc(var(--t) * 32) auto;
+    url(img/cloth_n.webp) 0 calc(var(--b) * -15.98) / calc(var(--b) * 32) auto;
 }
-@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+@media (max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
   .blanket::after {
     background-image: linear-gradient(transparent, #12112c 62%), url(img/s/cloth_n.webp);
   }
@@ -2166,6 +2174,7 @@ html:not([class]) .leaflet,
   top: var(--y);
   translate: var(--at);
   color: inherit;
+  font-size: min(1.1em, 5.4vw);
 }
 .scene {
   position: relative;
@@ -2516,7 +2525,7 @@ kbd {
     grid-template: 'word word' auto 'kind kind' auto 'round scene' 1fr 'round climb' auto / 5fr 7fr;
     gap: 1.5em 2.6em;
   }
-  .intro .word {
+  .leaflet .intro .word {
     grid-area: word;
     flex-direction: row;
     --wide: 15.6;
@@ -3191,7 +3200,7 @@ html:not([class]) .last-words,
   margin-top: 0.42em;
 }
 .last-words p span,
-.hold {
+.hold:not([hidden]) {
   display: inline-block;
 }
 .wash {
@@ -3280,7 +3289,7 @@ html:not(.live) .bow {
     padding-right: 4vw;
   }
   .yardline {
-    height: calc(var(--t) * 11.6);
+    height: max(calc(var(--t) * 11.6), calc(82vw * 0.729 + var(--t) * 4.59));
   }
   .sewing {
     right: 4vw;
@@ -3677,8 +3686,11 @@ html:not(.live) .shop::before {
   top: 0;
   background: linear-gradient(var(--dream));
 }
-html:not(.live) .swing {
+html:not([class]) .swing {
   display: none;
+}
+.calm .swing {
+  transition: none;
 }
 @media (max-aspect-ratio: 1/1), (max-height: 640px) {
   html:not(.live) .names li {
@@ -3699,7 +3711,7 @@ html:not(.live) .swing {
     width: calc(var(--t) * 9);
   }
 }
-@media (max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+@media (max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
   html:not(.live) .stop {
     --cloth: url(img/s/cloth_a.webp);
     --near: url(img/s/near_a.webp);
@@ -3876,9 +3888,9 @@ html.big .names span {
 .blanket {
   -webkit-mask: none;
   mask: none;
-  height: calc(var(--t) * 19.6);
+  height: calc(var(--b) * 19.6);
   background: none !important;
-  --end: calc(var(--t) * -6) 100% / calc(var(--t) * 24) calc(var(--t) * 2.2) repeat-x;
+  --end: calc(var(--b) * -6) 100% / calc(var(--b) * 24) calc(var(--b) * 2.2) repeat-x;
 }
 .blanket::before,
 .blanket::after {
@@ -3887,8 +3899,8 @@ html.big .names span {
   inset: 0;
 }
 .blanket::before {
-  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
-  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
 }
 html:not([class]) .blanket::before,
 .seen .blanket::before {
@@ -3903,10 +3915,15 @@ html:not([class]) .blanket::before,
 }
 .blanket i {
   position: absolute;
-  inset: calc(var(--t) * 15.98) 0 0;
-  background: url(img/cloth_n.webp) 0 calc(var(--t) * -15.98) / calc(var(--t) * 32) auto;
-  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
-  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+  inset: calc(var(--b) * 15.98) 0 0;
+  background: url(img/cloth_n.webp) 0 calc(var(--b) * -15.98) / calc(var(--b) * 32) auto;
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--b) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+}
+@media (max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx) {
+  .blanket i {
+    background-image: url(img/s/cloth_n.webp);
+  }
 }
 /* the tag goes up altogether */
 .swing.on.up {
@@ -3957,5 +3974,28 @@ html:not(.live) :is([data-stop='line'], [data-stop='lean']) {
 @media (min-aspect-ratio: 1/1) {
   .leaflet {
     margin-top: calc(var(--t) * -0.45);
+  }
+}
+
+/* a page that is enlarged three or four times: nothing stands in front of the two stools, and the hoops hang above the words */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) and (max-width: 719px) {
+  .yard,
+  .hint,
+  .more {
+    display: none;
+  }
+  html:not(.live) :is([data-stop='line'], [data-stop='lean'], [data-stop='bold'], [data-stop='back']) {
+    --air: 8.2;
+  }
+  html:not(.live) .hoop {
+    z-index: auto;
+    left: 5vw;
+    right: auto;
+    top: calc(var(--t) * 0.5);
+  }
+}
+@media (max-height: 220px) {
+  .ribbon {
+    display: none;
   }
 }

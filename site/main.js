@@ -20,14 +20,15 @@
  */
   // (the same rule as in style.css, so that nothing is fetched in two sizes)
   const from_ = matchMedia(
-    '(max-width: 719px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx)'
+    '(max-width: 719px), (max-height: 520px), (max-width: 1599px) and (max-height: 1599px) and (max-resolution: 1.01dppx)'
   ).matches
     ? 'img/s/'
     : 'img/';
   // (a server stumbles now and then: what did not arrive is asked for again, a little later)
   const delay = ms => new Promise(ok => setTimeout(ok, ms));
   async function picture(url) {
-    if (location.protocol !== 'file:' && self.createImageBitmap)
+    // (Safari keeps what the style sheet loads and what fetch() loads apart: the land would travel twice)
+    if (location.protocol !== 'file:' && self.createImageBitmap && !/^Apple/.test(navigator.vendor))
       for (const ms of [500, 2000]) {
         const r = await fetch(url).catch(() => null);
         if (r?.ok)
@@ -41,10 +42,13 @@
           }
         await delay(ms);
       }
-    const i = new Image();
-    i.src = url;
-    await i.decode();
-    return i;
+    for (const ms of [500, 2000, 0]) {
+      const i = new Image();
+      i.src = url;
+      if (await i.decode().then(() => 1, () => 0)) return i;
+      await delay(ms);
+    }
+    throw new Error(url);
   }
   const retry = async i => {
     if (i.retried || i.tagName !== 'IMG') return;
@@ -1547,6 +1551,16 @@
     rule1 = ruler('--g1');
   // (big: the letters are large beside the pictures)
   function calm() {
+    // (whoever is reading stays in the same chapter)
+    const run = root.classList.contains('world') && scrollY - sets.top <= stops.at(-1).s1 + fall / 2,
+      mine = !root.classList.contains('world')
+        ? null
+        : scrollY < innerHeight / 4
+          ? null
+          : run
+            ? (stops.find(s => scrollY - sets.top <= s.s1) || stops.at(-1)).el
+            : document.elementFromPoint(innerWidth / 2, innerHeight / 2),
+      high = mine && !run ? mine.getBoundingClientRect().top : 0;
     live = false;
     self.awake = true;
     root.className = 'calm';
@@ -1575,6 +1589,23 @@
     hem();
     document.fonts?.ready.then(hem);
     addEventListener('resize', hem);
+    const here = $('.here');
+    if (here) {
+      $('[data-stop=hills]').prepend(here);
+      here.style.top = '';
+    }
+    $('.hint').hidden = true;
+    // (Play stays within reach between its stool and the downloads)
+    const reach = () =>
+      $('.swing').classList.toggle(
+        'on',
+        $('.doors').getBoundingClientRect().bottom < 0 && $('.shop').getBoundingClientRect().top > innerHeight / 2
+      );
+    $('.swing').classList.add('half');
+    addEventListener('scroll', reach, { passive: true });
+    reach();
+    if (run && mine) mine.scrollIntoView({ block: 'center', behavior: 'instant' });
+    else if (mine) scrollBy({ top: mine.getBoundingClientRect().top - high, behavior: 'instant' });
   }
   if (!world) return calm();
   const lin = h =>
@@ -1656,6 +1687,7 @@
     })),
     stop = Object.fromEntries(stops.map(s => [s.kind, s])),
     first = stops[0],
+    here = track.appendChild($('.here') || document.createElement('i')),
     last = stops.at(-1);
   // the measuring tape, the names of the places and the pennant are there at more than one stop
   const inches = stage.appendChild($('.inches')),
@@ -2057,6 +2089,7 @@
     sets.sag = sag(L / 2) + 0.6;
     fall = VH + sets.sag * T;
     sets.end = sets.top + total + fall;
+    here.style.top = mix(first.s0, first.s1, 0.5) + 'px';
     {
       const t = title,
         w = nest.offsetLeft + nest.offsetWidth;
@@ -2078,6 +2111,9 @@
         more.offsetTop < top + 3 &&
         more.offsetLeft < left + a.offsetWidth + 6 &&
         more.offsetLeft + more.offsetWidth > left - 6;
+      const k = $('.hint');
+      k.hidden = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+      k.hidden ||= W - T * 1.1 - k.offsetWidth < a.offsetLeft + a.offsetWidth + 6;
     }
     {
       let i = Math.round(path.marks.down / DT);
@@ -2130,6 +2166,7 @@
     {
       const e = $('.leaflet'),
         r = at(e);
+      sets.paper = [r.y, r.y + r.h];
       sets.small =
         r.x + r.w - parseFloat(getComputedStyle(e).paddingRight) > tag.offsetLeft - 6 ? [r.y + T, r.y + r.h] : [0, 0];
     }
@@ -2563,7 +2600,7 @@
     for (const e of ['pointerleave', 'blur']) s.el.addEventListener(e, off);
   });
   more.addEventListener('click', e => {
-    if (live) {
+    if (live && plain(e)) {
       e.preventDefault();
       scrollTo({ top: sets.top + mix(first.s0, first.s1, 0.5), behavior: 'smooth' });
     }
@@ -3565,9 +3602,7 @@
 
   /* ---------------------------------------------------------------------------------------------------------- and go
  */
-  let tagAt = 0,
-    turned = false,
-    before = 0,
+  let before = 0,
     on = false,
     slow = 0,
     wait = 0,
@@ -3630,6 +3665,7 @@
       open = scrollY < sets.end;
     before = now / 1000;
     S.calm = Math.abs(scrollY - S.raw) < 0.5 ? (S.calm || 0) + dt : 0;
+    if (Math.abs(scrollY - S.raw) > 1) S.down = scrollY > S.raw;
     S.raw = scrollY;
     if (keysDown.size) {
       walk(dt);
@@ -3643,7 +3679,10 @@
     place(dt, t, b, open);
     around(dt, open);
     flights(dt);
-    paint(t, b, dt, open);
+    // (while somebody reads the small print, a strip of sky is all there is to see: ten pictures a second will do)
+    const reading = S.calm > 0.4 && S.raw > sets.paper[0] && S.raw + VH < sets.paper[1];
+    S.rest = reading ? (S.rest || 0) + 1 : 0;
+    if (S.rest % 6 === 0) paint(t, b, dt, open);
     hopping(dt, t);
     tag.classList.toggle('on', S.raw > VH * 0.6 && S.raw + H * 0.5 < rooms.find(r => r.kind === 'shop').top);
     const beneath = ([a, z]) => z > S.raw && a < S.raw + sets.tag;
@@ -3653,16 +3692,10 @@
         ? sets.over.some(
             ([a, z]) => a - S.cam * T < tag.offsetLeft + tag.offsetWidth && z - S.cam * T > tag.offsetLeft
           ) || names.some(n => n.under)
-        : sets.words.some(beneath)
+        : sets.words.some(beneath) || (S.down && beneath(sets.small))
     );
-    // (on a narrow page the tag would lie on the words: there it waits above, and comes down when somebody turns back)
-    if (Math.abs(S.raw - tagAt) > 6) {
-      turned = S.raw < tagAt;
-      tagAt = S.raw;
-    }
-    const small = beneath(sets.small);
-    if (small && W < 1024 && !turned) tag.classList.add('up');
-    tag.classList.toggle('half', small && !tag.classList.contains('up'));
+    // (it would lie on the words of the small print: there it waits above, and comes down when somebody turns back)
+    tag.classList.toggle('half', beneath(sets.small) && !tag.classList.contains('up'));
     // a machine that cannot keep up gets a softer picture, not a slower one
     if (gone < 0.2) {
       slow += ((gone > 1 / 42) - slow) * 0.02;
@@ -3694,9 +3727,11 @@
     oi.draw(path.X[0] * T, -path.Y[0] * T, 0, 1, 0, 0.6, -0.3);
     $('.home').classList.add('full');
   }
-  if (location.hash) $(CSS.escape ? '#' + CSS.escape(location.hash.slice(1)) : location.hash)?.scrollIntoView();
+  if (location.hash)
+    $(CSS.escape ? '#' + CSS.escape(location.hash.slice(1)) : location.hash)?.scrollIntoView();
   addEventListener('resize', () => {
-    if (!live || (innerWidth === w && Math.abs(innerHeight - h) < 130 && fingers)) return;
+    // (a phone's bars come and go: the stage keeps its height then)
+    if (!live || (innerWidth === w && stage.clientHeight === VH)) return;
     w = innerWidth;
     h = innerHeight;
     refit(true);
