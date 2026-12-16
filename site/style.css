@@ -3871,3 +3871,91 @@ html.big .names span {
 .calm :is(.stop, .room):not(.seen)::after {
   background-image: none !important;
 }
+
+/* the blanket ends in a sewn hem */
+.blanket {
+  -webkit-mask: none;
+  mask: none;
+  height: calc(var(--t) * 19.6);
+  background: none !important;
+  --end: calc(var(--t) * -6) 100% / calc(var(--t) * 24) calc(var(--t) * 2.2) repeat-x;
+}
+.blanket::before,
+.blanket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.blanket::before {
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+}
+html:not([class]) .blanket::before,
+.seen .blanket::before {
+  background: url(img/blanket.webp) 0 0 / 100% auto no-repeat;
+}
+.blanket::after {
+  top: 0;
+  background: none;
+}
+.seen .blanket::after {
+  background: url(img/foot_n.webp) var(--end);
+}
+.blanket i {
+  position: absolute;
+  inset: calc(var(--t) * 15.98) 0 0;
+  background: url(img/cloth_n.webp) 0 calc(var(--t) * -15.98) / calc(var(--t) * 32) auto;
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+  mask: linear-gradient(#000, #000) 0 0 / 100% calc(100% - var(--t) * 2.1) no-repeat, url(img/steps.webp) var(--end);
+}
+/* the tag goes up altogether */
+.swing.on.up {
+  transform: translateY(-130%);
+}
+/* the still page: Oi stands on the stool */
+html:not(.live) .strip > .oi {
+  top: calc(var(--t) * -3.5);
+}
+/* the pillow lies beside the little house */
+.mumble {
+  width: calc(var(--t) * 4.6);
+  font-size: min(max(0.95rem, calc(var(--t) * 0.39)), calc(var(--t) * 0.52));
+}
+/* on a phone the thumbs come first */
+@media (pointer: coarse) {
+  .hands {
+    display: flex;
+    flex-direction: column;
+  }
+  .hands > * {
+    order: 2;
+  }
+  .hands > h3 {
+    order: 0;
+  }
+  .hands > p {
+    order: 1;
+  }
+}
+html:not(.live) :is([data-stop='line'], [data-stop='lean']) {
+  --near: url(img/near_n.webp);
+  --mid: url(img/mid_n.webp);
+}
+
+.live [data-stop='lean'] .word::before,
+.live [data-stop='lean'] .word::after {
+  width: calc(var(--t) * 1.2);
+  margin-left: calc(var(--t) * -0.54);
+  height: calc(var(--cord, 4em) + var(--k) * 0.34);
+  background:
+    url(img/pin.webp) 50% 0 / calc(var(--t) * 1.2) auto no-repeat,
+    url(img/string.webp) 50% 100% / calc(var(--t) * 0.13) auto repeat-y content-box;
+  padding-top: calc(var(--t) * 0.36);
+  box-sizing: border-box;
+}
+/* the leaflet hangs a little lower, so that the deepest step of the hem lets both cross stitches be seen */
+@media (min-aspect-ratio: 1/1) {
+  .leaflet {
+    margin-top: calc(var(--t) * -0.45);
+  }
+}

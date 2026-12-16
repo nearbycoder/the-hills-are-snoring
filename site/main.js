@@ -1019,6 +1019,14 @@
       pull = { x: e.clientX, from: line.scrollLeft, v: 0, at: e.clientX };
   });
   line.addEventListener('dragstart', e => e.preventDefault());
+  // the line runs along with the page, as the land did, until somebody pulls at it
+  let touched = false,
+    reach = 0;
+  for (const n of ['pointerdown', 'touchstart', 'focusin']) line.addEventListener(n, () => (touched = true), { passive: true });
+  line.addEventListener('wheel', e => (touched ||= Math.abs(e.deltaX) > 2), { passive: true });
+  const measure = () => (reach = (hung[2].offsetParent.offsetLeft - hung[0].offsetParent.offsetLeft) || hung[0].offsetWidth * 2.2);
+  addEventListener('load', measure);
+  addEventListener('resize', measure);
   addEventListener('pointermove', e => {
     if (!pull) return;
     pull.v = pull.at - e.clientX;
@@ -2008,6 +2016,12 @@
       n.threads = [poses[stops[i + 3]?.kind], poses.body].map(p => (p ? Math.max(16, p.w * T * n.up) : 0));
     }
     for (const s of stops) s.low = tall && s.hoop ? G1 + s.hoop.offsetTop + s.hoop.offsetHeight - 14 : 0;
+    // ITALIC hangs on two cords, and these on two safety pins in the sky: below the number, and below the hoop where that is above the word
+    {
+      const l = stops.find(s => s.kind === 'lean'),
+        word = l.hoop.parentNode.querySelector('.word');
+      word.style.setProperty('--cord', (G1 - T * 1.02 - word.offsetHeight - (tall ? l.low + high_1 + T * 1.1 : sets.sum.line + T * 0.55)).toFixed(0) + 'px');
+    }
     sets.poses = [[0, 0, g], ...stops.map(s => [s.cam, s.cam2, poses[s.kind]])];
     path.run(path.x + L);
     total = keys.at(-1)[0];
@@ -3235,8 +3249,8 @@
           0.9
         );
         if (tall) {
-          sleeper((L / 2 - 5.6) * T, low(3.1, 0.3), 11.2 * T, t, b, AWAKE, 1);
-          row('far', (L / 2 - 4) * T, low(-1.1, 0.25), 24 * T, t, AWAKE, 1);
+          sleeper((L / 2 - 5.6) * T, low(2.8, 0.25), 11.2 * T, t, b, AWAKE, 1);
+          row('far', (L / 2 - 4) * T, low(-0.4, 0.25), 24 * T, t, AWAKE, 1);
           row('mid', (L / 2 - 15) * T, low(-2.9, 0.18), 28 * T, t, AWAKE, 1);
           row('near', (L / 2 - 6) * T, low(-5.9, 0.1), 34 * T, t, AWAKE, 1);
         } else {
@@ -3538,6 +3552,7 @@
     const r = rooms.find(r => r.kind === 'yardline'),
       x = line.scrollLeft;
     if (r.from < S.raw + H && r.floor > S.raw) {
+      if (!touched) line.scrollLeft = ease(clamp((S.raw + H * 0.55 - r.top) / (r.floor - r.top))) * reach;
       const push = clamp((x - was) / Math.max(dt, 0.008) / T, -30, 30);
       swayV += (-sway * 46 - swayV * 4.2 - push * 1.5) * dt;
       sway = clamp(sway + swayV * dt, -7, 7);
@@ -3550,7 +3565,9 @@
 
   /* ---------------------------------------------------------------------------------------------------------- and go
  */
-  let before = 0,
+  let tagAt = 0,
+    turned = false,
+    before = 0,
     on = false,
     slow = 0,
     wait = 0,
@@ -3638,7 +3655,14 @@
           ) || names.some(n => n.under)
         : sets.words.some(beneath)
     );
-    tag.classList.toggle('half', beneath(sets.small));
+    // (on a narrow page the tag would lie on the words: there it waits above, and comes down when somebody turns back)
+    if (Math.abs(S.raw - tagAt) > 6) {
+      turned = S.raw < tagAt;
+      tagAt = S.raw;
+    }
+    const small = beneath(sets.small);
+    if (small && W < 1024 && !turned) tag.classList.add('up');
+    tag.classList.toggle('half', small && !tag.classList.contains('up'));
     // a machine that cannot keep up gets a softer picture, not a slower one
     if (gone < 0.2) {
       slow += ((gone > 1 / 42) - slow) * 0.02;
