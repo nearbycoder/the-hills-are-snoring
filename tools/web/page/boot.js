@@ -38,13 +38,16 @@
   /* some servers unpack on the way, so look at the first two bytes instead of believing the name */
   async function unpacked(b, type) { const h = new Uint8Array(b, 0, 2); if (h[0] === 0x1f && h[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return URL.createObjectURL(new Blob([b], { type })); }
 
+  /* a server stumbles now and then: ask three times before giving up */
+  async function patient(f) { for (let n = 0; ; n++) try { return await f(); } catch (e) { if (n >= 2) throw e; await new Promise(ok => setTimeout(ok, 900 * (n + 1))); } }
+
   async function start() {
     /* every page keeps the whole night in its head and writes it down again and again: two of them would undo each other's work */
     if (navigator.locks && !await new Promise(ok => navigator.locks.request(keep, { ifAvailable: true }, l => { ok(!!l); return l && new Promise(() => { }); }).catch(() => ok(true)))) { navigator.locks.request(keep, () => location.reload()).catch(() => { }) /* as soon as the other one has been closed */; return oops('The hills are already snoring.', 'They are open in another tab, and two at once would forget what the other one has done. Close that one, and this one wakes up by itself.', true); }
     const which = ask.get('build') || chip(); if (!which) return oops('This browser cannot draw hills.', 'The game needs WebGL 2. An up-to-date Chrome, Edge, Firefox or Safari has it. Or download the game, which needs no browser at all.', false);
     if (typeof DecompressionStream === 'undefined' || typeof WebAssembly === 'undefined') return oops('This browser is a little too old.', 'An up-to-date Chrome, Edge, Firefox or Safari can play this. Or download the game, which needs no browser at all.', false);
-    const all = await (await fetch('builds.json', { cache: 'no-cache' })).json(), b = all.builds[which] || all.builds.desktop, files = ['data', 'framework', 'code'], sum = files.reduce((s, f) => s + b[f][1], 0); let have = 0; const count = n => { have += n; go(.86 * have / sum); };
-    const types = { data: 'application/octet-stream', framework: 'text/javascript', code: 'application/wasm' }, loader = new Promise((ok, no) => { const s = document.createElement('script'); s.src = b.loader[0]; s.onload = ok; s.onerror = () => no(new Error('no loader')); document.head.append(s); });
+    const all = await patient(async () => { const r = await fetch('builds.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('builds.json ' + r.status); return r.json(); }), b = all.builds[which] || all.builds.desktop, files = ['data', 'framework', 'code'], sum = files.reduce((s, f) => s + b[f][1], 0); let have = 0; const count = n => { have += n; go(.86 * have / sum); };
+    const types = { data: 'application/octet-stream', framework: 'text/javascript', code: 'application/wasm' }, loader = patient(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = b.loader[0]; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('no loader')); }; document.head.append(s); }));
     const urls = await Promise.all(files.map(async f => unpacked(await fetched(b[f][0], b[f][1], count), types[f]))); await loader;
     caches.open?.(keep).then(async box => { const now = new Set(files.map(f => new URL(b[f][0], location.href).href)); for (const r of await box.keys()) if (!now.has(r.url)) box.delete(r); }).catch(() => { });      // older versions
 

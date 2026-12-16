@@ -9,7 +9,7 @@
   const STEP = 8; let W = 0, H = 0, tile = 100, seam = 0, upper = null, lower = null, ready = false, done = false;
   let goal = 0, at = 0, speed = 0, swing = 0, swingV = 0, hop = 0, blink = 2, gape = 0, opening = -1, left = null, last = 0, asked = 0;
 
-  const load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(art[n] = i); i.onerror = () => no(new Error('no picture ' + n)); i.src = 'art/' + n + '.webp'; });
+  const load = (n, more) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(art[n] = i); i.onerror = () => more ? setTimeout(() => load(n, more - 1).then(ok, no), 900) : no(new Error('no picture ' + n)); i.src = 'art/' + n + '.webp'; });
   const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 
   /* both halves of the cover for this window */
@@ -60,7 +60,7 @@
   const wake = () => { if (!asked && ready && !done && !document.hidden) asked = requestAnimationFrame(tick); };
 
   window.cover = {
-    ready: Promise.all(NAMES.map(load)).then(() => { ready = true; cut(); wake(); }, e => console.warn(e.message)),
+    ready: Promise.all(NAMES.map(n => load(n, 2))).then(() => { ready = true; cut(); wake(); }, e => console.warn(e.message)),
     /* 0 to 1 */
     to(v) { goal = Math.max(goal, Math.min(1, v)); wake(); },
     /* takes the cover away; resolves when nothing of it is left */
