@@ -15,7 +15,7 @@ namespace Hills.EditorTools
     public static class Setup
     {
         public const string Id = "com.nearbycoder.hillsaresnoring",
-            Version = "1.0.0";
+            Version = "1.0.1";
 
         [MenuItem("Hills/Set up project")]
         public static void All()
@@ -62,12 +62,12 @@ namespace Hills.EditorTools
             PlayerSettings.SplashScreen.showUnityLogo = false;
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.backgroundColor = new Color(.08f, .09f, .2f);
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.Android.bundleVersionCode = 2;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
             var all = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
             all.FindProperty("appleEnableProMotion").boolValue = true;
             all.ApplyModifiedPropertiesWithoutUndo(); // 120 pictures a second, where the glass can do it
-            PlayerSettings.iOS.buildNumber = "1";
+            PlayerSettings.iOS.buildNumber = "2";
             PlayerSettings.iOS.requiresFullScreen = true;
             PlayerSettings.iOS.hideHomeButton = true;
             // GitHub Pages sends no Content-Encoding and no headers for threads. So the files stay packed, the page (tools/web/page) unpacks them itself, and keeps them, too

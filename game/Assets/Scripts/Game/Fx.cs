@@ -185,8 +185,9 @@ namespace Hills.Game
         public void Ring(Vector2 p, float r0, float r1, float life, Color c, float thick = .12f) =>
             Add(Shape.Ring, p, Vector2.zero, r0, r1, life, c, 0, 0, thick);
 
+        /// <summary>A burst of light, as bright as the settings allow.</summary>
         public void Flash(Vector2 p, float r, float life, Color c, float k = 1) =>
-            Add(Shape.Glow, p, Vector2.zero, r, r * .6f, life, c, 0, 0, k);
+            Add(Shape.Glow, p, Vector2.zero, r, r * .6f, life, c, 0, 0, k * Prefs.Flash);
 
         /// <summary>size: height of the letters' em in tiles.</summary>
         public void Say(Vector2 p, string s, Color c, float size = .62f, float life = .9f, float vy = 3.2f)

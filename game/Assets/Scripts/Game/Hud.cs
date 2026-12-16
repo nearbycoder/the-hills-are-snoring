@@ -230,7 +230,7 @@ namespace Hills.Game
                 low = new Vector2(.5f, 0);
             var nums = Sheet.Get("num");
 
-            sign = new Hanger(root, "course", top, new Vector2(1400, 260), 240);
+            sign = new Hanger(root, "course", top, new Vector2(1400, 260), 440); // it hangs 190 lower where the numbers leave no room for it, and has to get out of sight from there, too
             course = Ui.Line(sign.t, Type.Round, 46, Look.Cream);
 
             bank = new Hanger(root, "tingles", tl, new Vector2(1200, 420), 380);

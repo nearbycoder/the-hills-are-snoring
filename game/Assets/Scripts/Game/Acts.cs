@@ -367,7 +367,7 @@ namespace Hills.Game
                 + p.naps
                 + (p.naps == 1 ? " nap\n" : " naps\n")
                 + p.tickles.Count
-                + " ticklish spots\n";
+                + (p.tickles.Count == 1 ? " ticklish spot\n" : " ticklish spots\n");
             return s + (p.call > 0 ? "from toe to ear in " + Num.Clock(p.call) + "\n" : "") + "\n\n\n";
         }
 

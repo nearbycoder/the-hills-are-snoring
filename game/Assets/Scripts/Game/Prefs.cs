@@ -76,11 +76,13 @@ namespace Hills.Game
         public static readonly Knob music = new Knob("music", .7f, true),
             sound = new Knob("sound", .8f, true),
             shake = new Knob("shake", 1, true),
+            flash = new Knob("flash", 1, true),
             kind = new Knob("kind", .5f, false),
             buzz = new Knob("buzz", .7f, true);
         public static float Music => music.Now;
         public static float Sound => sound.Now;
         public static float Shake => shake.Now;
+        public static float Flash => flash.Now;
         public static float Kind => kind.Now;
         public static float Buzz => buzz.Now;
 

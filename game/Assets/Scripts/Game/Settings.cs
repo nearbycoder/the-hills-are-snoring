@@ -70,6 +70,7 @@ namespace Hills.Game
                 case 0:
                     Strong("Kinder jumps", Prefs.kind, "more time to jump after an edge and before the ground");
                     Strong("Shaking", Prefs.shake, "how much the picture shakes when the giant stirs");
+                    Strong("Flashes", Prefs.flash, "how bright it gets when something big happens");
                     Switch("Tips", () => Prefs.Tips, v => Prefs.Tips = v, "a word of advice when something is new");
                     if (!Inp.touchUsed)
                         Switch("Larger writing", () => Prefs.Large, v => Prefs.Large = v, "for televisions far away and for small screens");
@@ -198,8 +199,9 @@ namespace Hills.Game
         {
             const float From = 286,
                 Pitch = 84;
-            int n = hang.rows.Count,
-                most = 5;
+            const int most = 5;
+            int n = hang.rows.Count;
+            float pitch = Pitch * Mathf.Min(1, most / Mathf.Max(1f, n - 2)); // the cards are all the same size: six rows move closer together
             Panel(w, From + most * Pitch + 132, room, 80);
             float l = Mid - w * .5f,
                 r = Mid + w * .5f,
@@ -233,7 +235,7 @@ namespace Hills.Game
             }
             q.Rope("string", new Vector2(r - 24, foot + 6), new Vector2(l + 24, foot + 6), 62);
             for (int i = 1; i < n - 1; i++)
-                Draw(i, top + From + (i - 1) * Pitch, l, r, Pitch, down, dt);
+                Draw(i, top + From - (Pitch - pitch) * .5f + (i - 1) * pitch, l, r, pitch, down, dt);
             Draw(n - 1, top + From + most * Pitch + 62, l, r, Pitch, down, dt);
             about.Set(hang.rows[hang.at].about);
             about.Ink = Pale;

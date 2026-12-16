@@ -583,6 +583,9 @@ namespace Hills.Game
             return false;
         }
 
+        /// <summary>Held, or pressed and let go again within this frame: on a slow machine a frame is longer than a quick tap.</summary>
+        static bool Touched(ButtonControl c) => c.isPressed || c.wasPressedThisFrame;
+
         /// <summary>Alt and Enter, or the keys for a screenshot, are meant for the computer and not for the game.</summary>
         static bool Chord(Keyboard k) => k.altKey.isPressed || k.ctrlKey.isPressed || k.leftMetaKey.isPressed || k.rightMetaKey.isPressed;
 
@@ -696,13 +699,13 @@ namespace Hills.Game
             }
             if (k != null)
             {
-                if (Is(k, Act.Left))
+                if (Is(k, Act.Left) || Hit(k, Act.Left))
                     x -= 1;
-                if (Is(k, Act.Right))
+                if (Is(k, Act.Right) || Hit(k, Act.Right))
                     x += 1;
-                if (Is(k, Act.Down))
+                if (Is(k, Act.Down) || Hit(k, Act.Down))
                     y -= 1;
-                if (k.upArrowKey.isPressed || k.wKey.isPressed)
+                if (Touched(k.upArrowKey) || Touched(k.wKey))
                     y += 1;
                 j |= Is(k, Act.Jump);
                 l |= Is(k, Act.Lean);
@@ -737,6 +740,10 @@ namespace Hills.Game
                     x = Mathf.Sign(s.x);
                 if (Mathf.Abs(s.y) > .55f)
                     y = Mathf.Sign(s.y);
+                if (g.dpad.left.wasPressedThisFrame || g.dpad.right.wasPressedThisFrame)
+                    x = g.dpad.left.wasPressedThisFrame ? -1 : 1;
+                if (g.dpad.up.wasPressedThisFrame || g.dpad.down.wasPressedThisFrame)
+                    y = g.dpad.up.wasPressedThisFrame ? 1 : -1;
                 j |= Is(g, Act.Jump);
                 l |= Is(g, Act.Lean);
                 b |= Is(g, Act.Bold);
@@ -783,13 +790,13 @@ namespace Hills.Game
                 my = y;
             if (k != null)
             {
-                if (k.leftArrowKey.isPressed)
+                if (Touched(k.leftArrowKey))
                     mx = -1;
-                if (k.rightArrowKey.isPressed)
+                if (Touched(k.rightArrowKey))
                     mx = 1;
-                if (k.downArrowKey.isPressed)
+                if (Touched(k.downArrowKey))
                     my = -1;
-                if (k.upArrowKey.isPressed)
+                if (Touched(k.upArrowKey))
                     my = 1;
             }
             Nav(dt, mx, my);
