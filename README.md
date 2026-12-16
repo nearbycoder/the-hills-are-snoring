@@ -40,7 +40,7 @@ It is free, it runs on nearly everything, and it takes two to three hours. It mu
 | Map | M | Press the left stick |
 | Pause and settings | Esc | Menu |
 
-On a touch screen there are pads for your thumbs, as big as you like. A mouse can buy things, too. Every key and button can be changed, and there are settings for sound, music, screen, the size of the writing, shaking and flashing. Stuck? Pause, then *Show me the way*.
+On a touch screen there are pads for your thumbs, as big as you like. A mouse can buy things, too. Every key and button can be changed, and there are settings for sound, music, screen, the size of the writing, shaking, vibration and kinder jumps. Stuck? Pause, then *Show me the way*.
 
 ## Where to play
 
