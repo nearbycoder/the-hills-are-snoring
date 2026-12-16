@@ -28,6 +28,8 @@
   --t: clamp(40px, 7.2vh, 120px);
   --g0: 83.5vh;
   --g1: 66vh;
+  /* how wide the measuring tape is */
+  --inch: clamp(42px, calc(var(--vh) * 7.5), 72px);
   --giant-w: 23.4;
   --giant-x: -10.6;
   --giant-y: 0.9;
@@ -1056,7 +1058,6 @@ figcaption {
 }
 /* the number, measured; and the names of the places, which are sewn on labels */
 .inches {
-  --inch: clamp(42px, calc(var(--vh) * 7.5), 72px);
   --dec: 3.8095;
   --zero: calc(var(--inch) * 38.095);
   position: absolute;
@@ -3680,7 +3681,8 @@ html:not(.live) [data-stop='body'] {
   --sky: var(--dawn);
   --near: url(img/near_m.webp);
   --mid: url(img/mid_m.webp);
-  padding-bottom: calc(var(--t) * 1.9);
+  /* (there is always room for the tape and its blossom) */
+  padding-bottom: max(calc(var(--t) * 1.9), calc(var(--inch) * 1.55));
   overflow-x: clip;
 }
 html:not(.live) [data-stop='body']::before {

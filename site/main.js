@@ -1819,14 +1819,15 @@
     }
     // keys: how far somebody has scrolled, where the window is then, how far Oi has run, and where the ground is (0: as
     // in the first view, 1: higher)
-    // (far enough that the sign is out of the picture)
     keys = [[0, 0, path.marks.play, 0]];
     const go = (ds, cam, tau, sink = 1) => keys.push([keys.at(-1)[0] + ds, cam, tau, sink]),
       travel = tiles => clamp((tiles * T) / 3.8, VH * 0.34, VH * 0.5),
-      lower = y => (Math.max(G1, y) - G0) / (G1 - G0 || 1);
+      lower = y => (Math.max(G1, y) - G0) / (G1 - G0 || 1),
+      ends = s => s.x + (s.tell.offsetLeft + s.tell.offsetWidth) / T;
     let cam = 0,
       next = L + (tall ? 0.6 : 2.2),
-      clear = -99;
+      // (the sign and the label on the right of the first view have left the picture when the second one stands still)
+      clear = tall ? -99 : L - 1.1;
     for (const s of stops) {
       if (s.kind === 'body') {
         // the window stands still, and Oi runs across everybody who is asleep in it
@@ -1843,11 +1844,11 @@
         s.s0 = keys.at(-1)[0];
         for (const u of tall ? [0.36] : [0.3, 0.64]) path.run(x + L * u - hop / 2).leap(x + L * u + hop / 2, 0, 1);
         path.run(x + L - 0.8).mark(s.kind);
-        go(VH * 0.93, x, path.now(), sink);
+        go(VH * 0.91, x, path.now(), sink);
         s.s1 = keys.at(-1)[0];
         s.cam2 = cam = x;
         next = x + L + 0.8;
-        clear = -99;
+        clear = ends(s) + 0.3;
         continue;
       }
       const hw = s.word.offsetWidth / T,
@@ -1867,7 +1868,7 @@
       s.a = s.x + s.w;
       s.cam = s.x - m;
       s.end = s.a + side + 4;
-      clear = side ? s.a + side + 0.9 : -99;
+      clear = side ? Math.max(s.a + side, ends(s)) + 0.9 : -99;
       s.el.style.setProperty('--w', s.w);
       // (the film is hung from the upper edge of the window)
       const a = s.a,
